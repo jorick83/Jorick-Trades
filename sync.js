@@ -20,6 +20,8 @@
   const status = document.getElementById('sync-status');
   let access = null, refresh = null, userId = null, booted = false, busy = false, timer = null;
   let lastSaved = null;
+  let remoteUpdatedAt = null;
+  function showUpdated(){const e=document.getElementById('sync-updated');if(e)e.textContent=remoteUpdatedAt?'Journal uppdaterad: '+new Date(remoteUpdatedAt).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'}):'Journalens uppdateringstid saknas';}
   const nativeSet = Storage.prototype.setItem;
   const nativeRemove = Storage.prototype.removeItem;
   const authHeaders = () => ({ apikey: anon, Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' });
@@ -30,6 +32,7 @@
     booted = true;
     root.hidden = true;
     document.getElementById('sync-bar').hidden = false;
+    const stamp=document.createElement('div');stamp.id='sync-updated';stamp.style.cssText='font-size:11px;color:#cbd5e1;margin-top:5px';document.getElementById('sync-bar').append(stamp);showUpdated();
     const s = document.createElement('script');
     s.type = 'module';
     s.src = './assets/index-B9Kc_f47.js';
@@ -69,9 +72,10 @@
     catch (err) { if (!String(err.message).includes('401') && !String(err.message).toLowerCase().includes('jwt')) throw err; await refreshToken(); return fn(); }
   }
   async function loadRemote() {
-    const rows = await withRefresh(() => request(`/rest/v1/journal_data?user_id=eq.${encodeURIComponent(userId)}&select=trades`, { method: 'GET' }));
+    const rows = await withRefresh(() => request(`/rest/v1/journal_data?user_id=eq.${encodeURIComponent(userId)}&select=trades,updated_at`, { method: 'GET' }));
     if (!Array.isArray(rows)) throw new Error('Felaktigt svar från databasen');
     if (!rows.length) return null;
+    remoteUpdatedAt=rows[0].updated_at;showUpdated();
     if (!Array.isArray(rows[0].trades)) throw new Error('Journalen i databasen har fel format');
     return rows[0].trades;
   }
@@ -154,6 +158,7 @@
   const tradingDayObserver = new MutationObserver(scheduleTradingDayRender);
   tradingDayObserver.observe(document.getElementById('root'), { childList: true, subtree: true });
   setInterval(refreshTradingDays, 5 * 60 * 1000);
+  setInterval(async()=>{if(!booted||!userId||busy||queued!==null)return;try{const remote=await loadRemote();if(remote!==null&&!busy&&queued===null&&JSON.stringify(remote)!==lastSaved){nativeSet.call(localStorage,key,JSON.stringify(remote));location.reload();}}catch(e){say('Kunde inte hämta senaste journalen: '+e.message,true)}},5*60*1000);
 
   let queued = null;
   async function flush() {
@@ -165,6 +170,7 @@
     try {
       await saveRemote(data);
       lastSaved = JSON.stringify(data);
+      try{await loadRemote()}catch{}
       say('Journalen synkroniserad ✓');
     } catch (e) {
       queued = queued === null ? data : queued;
