@@ -125,5 +125,73 @@ for(const e of [header,...area.querySelectorAll('*')]){const cs=getComputedStyle
 const current=leaves.find(e=>e.textContent.trim()==='Current Month');if(current){let p=current.parentElement;while(p&&p!==area&&!/flex/.test(getComputedStyle(p).display))p=p.parentElement;if(p&&p!==area)p.classList.add('jorick-calendar-toolbar');}}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener('resize',schedule);schedule();})();
 </script>
+
+  <!-- Screen-share introduction for the Gameplan tab. The full plan below remains unchanged. -->
+  <style>
+    .jorick-plan-intro {
+      box-sizing: border-box;
+      margin: 0 0 20px;
+      padding: clamp(22px, 4vw, 52px);
+      border: 1px solid #285477;
+      border-radius: 16px;
+      background: radial-gradient(ellipse at 100% 0%, #183451 0%, #0a1729 55%, #090f1d 100%);
+      color: #e2e8f0;
+      box-shadow: 0 12px 36px #0003;
+      overflow: hidden;
+    }
+    .jorick-plan-intro .jpi-inner { max-width: 1060px; margin: 0 auto; }
+    .jorick-plan-intro .jpi-kicker {
+      margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .24em;
+      text-transform: uppercase; color: #7dd3fc;
+    }
+    .jorick-plan-intro h2 {
+      margin: 0 0 22px; color: #f8fafc; font-size: clamp(30px, 4.1vw, 54px);
+      font-weight: 800; letter-spacing: -.035em; line-height: 1.08;
+    }
+    .jorick-plan-intro .jpi-time {
+      margin: 0 0 20px; padding: 14px 18px; border-left: 4px solid #38bdf8;
+      background: #38bdf810; border-radius: 0 8px 8px 0;
+    }
+    .jorick-plan-intro p {
+      font-size: clamp(16px, 1.8vw, 23px); line-height: 1.55; margin: 0 0 16px;
+      text-wrap: pretty;
+    }
+    .jorick-plan-intro strong { color: #7dd3fc; font-weight: 750; }
+    .jorick-plan-intro .jpi-goal {
+      margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #36516a;
+      color: #f1f5f9; font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .jorick-plan-intro { padding: 20px; margin-bottom: 16px; }
+      .jorick-plan-intro h2 { margin-bottom: 16px; }
+      .jorick-plan-intro p { line-height: 1.55; }
+      .jorick-plan-intro .jpi-time { padding: 12px; }
+    }
+  </style>
+  <template id="jorick-plan-intro-template">
+    <section class="jorick-plan-intro" aria-labelledby="jorick-plan-intro-heading">
+      <div class="jpi-inner">
+        <div class="jpi-kicker">Jorick Trades · Gameplan</div>
+        <h2 id="jorick-plan-intro-heading">Min tradingplan</h2>
+        <p class="jpi-time">Min plan idag är att handla mellan <strong>16.30 och 17.30.</strong></p>
+        <p>Jag utgår från <strong>IB, Previous Day Levels och Overnight Levels</strong>, tillsammans med Call Wall, Put Wall och framför allt positiva gammanivåer.</p>
+        <p>Vid de här nivåerna letar jag efter absorption eller aggression i orderflödet, vilket jag framför allt analyserar genom <strong>CVD och Big Trades</strong>, för att hitta en bra setup.</p>
+        <p class="jpi-goal">Målet är att följa min tradingplan och bara ta trades när förutsättningarna är rätt.</p>
+      </div>
+    </section>
+  </template>
+  <script>
+    (() => {
+      const root = document.getElementById('root');
+      const template = document.getElementById('jorick-plan-intro-template');
+      function mountPlanIntro() {
+        const panel = root.querySelector('[role="tabpanel"][data-value="gameplan"], [role="tabpanel"][id$="-content-gameplan"]');
+        if (!panel || panel.hidden || !panel.firstElementChild || panel.querySelector('.jorick-plan-intro')) return;
+        panel.prepend(template.content.cloneNode(true));
+      }
+      new MutationObserver(mountPlanIntro).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden','data-state']});
+      mountPlanIntro();
+    })();
+  </script>
 </body>
 </html>
