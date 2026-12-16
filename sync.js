@@ -39,6 +39,7 @@
     document.body.appendChild(s);
     refreshTradingDays();
     scheduleTradingDayRender();
+    setupMicroRangeProgress();
   }
   async function request(path, options = {}) {
     const response = await fetch(base + path, { ...options, headers: { ...authHeaders(), ...(options.headers || {}) }, cache: 'no-store' });
@@ -71,6 +72,51 @@
     try { return await fn(); }
     catch (err) { if (!String(err.message).includes('401') && !String(err.message).toLowerCase().includes('jwt')) throw err; await refreshToken(); return fn(); }
   }
+function setupMicroRangeProgress() {
+ const app=document.getElementById('root'),money=n=>new Intl.NumberFormat('sv-SE',{style:'currency',currency:'USD'}).format(n);
+ const add=(parent,tag,txt,style)=>{const e=document.createElement(tag);e.textContent=txt;if(style)e.style.cssText=style;parent.append(e);return e};
+ let queued=false;
+ async function refreshPanel(section){
+  const btn=section.querySelector('button'),status=section.querySelector('[data-status]');btn.disabled=true;status.textContent='Hämtar resultat…';
+  try {
+   const rows=[];
+   for(let offset=0;;offset+=500){
+    const page=await withRefresh(()=>request('/rest/v1/micro_range_trades?user_id=eq.'+encodeURIComponent(userId)+'&select=id,symbol,quantity,entry_dt,exit_dt,entry_price,exit_price,net_profit_loss,account&order=exit_dt.asc,id.asc&limit=500&offset='+offset,{method:'GET'}));
+    if(!Array.isArray(page))throw Error('Felaktigt databassvar');rows.push(...page);if(page.length<500)break;
+   }
+   if(!section.isConnected)return;
+   const val=rows.map(t=>Number(t.net_profit_loss)),w=val.filter(n=>n>0),l=val.filter(n=>n<0),sum=a=>a.reduce((s,n)=>s+n,0);
+   let net=0,peak=0,dd=0;const eq=[0];for(const n of val){net+=n;peak=Math.max(peak,net);dd=Math.max(dd,peak-net);eq.push(net)}
+   const grid=section.querySelector('[data-kpis]');grid.replaceChildren();
+   for(const [label,value,color] of [['Trades',rows.length],['Netto (export)',money(net),net>=0?'#6ee7b7':'#fca5a5'],['Win rate',rows.length?(100*w.length/rows.length).toFixed(1)+' %':'–'],['Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):w.length?'∞':'–'],['Expectancy',rows.length?money(net/rows.length):'–'],['Max drawdown',money(dd)]]){
+    const d=add(grid,'div','','background:#14263b;border:1px solid #294259;border-radius:10px;padding:12px;min-width:0');
+    add(d,'div',label,'color:#a8bdd3;font-size:12px');add(d,'div',String(value),'font-size:clamp(18px,2.1vw,25px);font-weight:700;overflow-wrap:anywhere;color:'+(color||'#f1f5f9'));
+   }
+   const daily=new Map();for(const t of rows){const date=String(t.exit_dt).slice(0,10),d=daily.get(date)||[0,0,0,0],n=Number(t.net_profit_loss);d[0]++;d[1]+=n>0?1:0;d[2]+=n<0?1:0;d[3]+=n;daily.set(date,d)}
+   function row(body,cells,n){const tr=add(body,'tr','');cells.forEach((v,i)=>add(tr,'td',String(v??'–'),'padding:9px 10px;border-bottom:1px solid #294259;white-space:nowrap;'+(i===cells.length-1?'color:'+(n>=0?'#6ee7b7':'#fca5a5')+';font-weight:600;':'')))}
+   const dayBody=section.querySelector('[data-daily]');dayBody.replaceChildren();for(const [date,d] of [...daily.entries()].reverse())row(dayBody,[date,d[0],d[1],d[2],money(d[3])],d[3]);
+   const trades=section.querySelector('[data-trades]');trades.replaceChildren();const dateTime=t=>String(t).replace('T',' ').slice(0,19);
+   for(const t of rows.slice(-100).reverse())row(trades,[dateTime(t.entry_dt),dateTime(t.exit_dt),t.symbol,Math.abs(Number(t.quantity)),t.entry_price,t.exit_price,t.account||'–',money(Number(t.net_profit_loss))],Number(t.net_profit_loss));
+   section.querySelector('summary').textContent='Affärslista (senaste '+Math.min(rows.length,100)+' av '+rows.length+')';
+   section.querySelector('[data-count]').textContent=rows.length+' trades · '+daily.size+' handelsdagar · '+w.length+' vinster / '+l.length+' förluster';
+   const canvas=section.querySelector('canvas'),ctx=canvas.getContext('2d');const width=Math.max(280,canvas.clientWidth),height=220,dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=width*dpr;canvas.height=height*dpr;ctx.scale(dpr,dpr);
+   const min=Math.min(...eq,0),max=Math.max(...eq,0),pad=(max-min||1)*.08,lo=min-pad,hi=max+pad,x=i=>60+(width-74)*i/Math.max(1,eq.length-1),y=v=>12+182*(hi-v)/(hi-lo);
+   ctx.font='11px system-ui';ctx.textBaseline='middle';ctx.fillStyle='#94a3b8';ctx.strokeStyle='#294259';
+   for(let i=0;i<5;i++){const n=hi-(hi-lo)*i/4,pos=y(n);ctx.beginPath();ctx.moveTo(60,pos);ctx.lineTo(width-14,pos);ctx.stroke();ctx.fillText(Math.round(n)+' USD',4,pos)}
+   ctx.setLineDash([4,4]);ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(60,y(0));ctx.lineTo(width-14,y(0));ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#6ee7b7';ctx.lineWidth=2.5;ctx.beginPath();eq.forEach((n,i)=>i?ctx.lineTo(x(i),y(n)):ctx.moveTo(x(i),y(n)));ctx.stroke();ctx.fillText('0',60,211);ctx.textAlign='right';ctx.fillText((eq.length-1)+' trades',width-14,211);
+   status.textContent=rows.length?'Hämtat från Supabase · '+new Date().toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'}):'Inga importerade trades ännu.';
+  }catch(e){if(section.isConnected)status.textContent='Kunde inte hämta resultaten: '+e.message}finally{btn.disabled=false}
+ }
+ function mount(){
+  queued=false;const panel=app.querySelector('[role="tabpanel"][data-value="micro-range-scalping"], [role="tabpanel"][id$="-content-micro-range-scalping"]');
+  if(!panel||panel.hidden||panel.getAttribute('data-state')==='inactive'||!panel.firstElementChild||panel.querySelector('#jorick-micro-progress'))return;
+  const section=document.createElement('section');section.id='jorick-micro-progress';section.style.cssText='padding:clamp(14px,2.5vw,25px);background:#0a1729;border:1px solid #285477;border-radius:14px;color:#e2e8f0;margin-bottom:20px;min-width:0';
+  section.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:24px;font-weight:750;margin:0">Micro Range · Framsteg</h2><p data-count style="margin:5px 0;color:#a8bdd3;font-size:13px"></p></div><button type="button" style="border:1px solid #52709b;padding:8px 12px;border-radius:8px;background:#17263d;color:#dbeafe;cursor:pointer">Hämta senaste</button></div><p data-status role="status" style="font-size:12px;color:#94a3b8;margin:8px 0 14px"></p><div data-kpis style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px"></div><h3 style="font-size:16px;font-weight:650;margin:22px 0 8px">Equitykurva · ackumulerat netto (USD)</h3><canvas aria-label="Ackumulerat nettoresultat per avslutad trade" role="img" style="display:block;width:100%;height:220px"></canvas><h3 style="font-size:16px;font-weight:650;margin:17px 0 8px">Resultat per dag</h3><div style="overflow:auto"><table style="width:100%;font-size:13px;text-align:left;border-collapse:collapse"><thead><tr><th style="padding:9px 10px">Datum</th><th>Trades</th><th>Vinster</th><th>Förluster</th><th>Netto</th></tr></thead><tbody data-daily></tbody></table></div><details style="margin-top:20px"><summary style="cursor:pointer;font-weight:650">Affärslista</summary><div style="overflow:auto;margin-top:8px"><table style="width:100%;font-size:13px;text-align:left;border-collapse:collapse"><thead><tr><th style="padding:9px 10px">Entry</th><th>Exit</th><th>Instrument</th><th>Antal</th><th>Entrypris</th><th>Exitpris</th><th>Konto</th><th>Netto USD</th></tr></thead><tbody data-trades></tbody></table></div></details><p style="font-size:12px;color:#94a3b8;margin:14px 0 0">P/L och tider enligt exporten, utan antaganden om tidszon eller extra avgifter. Alla importerade Micro Range-affärer räknas, oavsett konto.</p>';
+  panel.prepend(section);section.querySelector('button').onclick=()=>refreshPanel(section);refreshPanel(section);
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(mount)}}
+ new MutationObserver(schedule).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-state']});schedule();
+}
   async function loadRemote() {
     const rows = await withRefresh(() => request(`/rest/v1/journal_data?user_id=eq.${encodeURIComponent(userId)}&select=trades,updated_at`, { method: 'GET' }));
     if (!Array.isArray(rows)) throw new Error('Felaktigt svar från databasen');
