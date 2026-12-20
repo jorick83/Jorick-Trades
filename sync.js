@@ -31,11 +31,12 @@
     if (booted) return;
     booted = true;
     root.hidden = true;
+    root.style.display = 'none';
     document.getElementById('sync-bar').hidden = false;
     const stamp=document.createElement('div');stamp.id='sync-updated';stamp.style.cssText='font-size:11px;color:#cbd5e1;margin-top:5px';document.getElementById('sync-bar').append(stamp);showUpdated();
     const s = document.createElement('script');
     s.type = 'module';
-    s.src = './assets/index-B9Kc_f47.js?v=20261220-rule-chips';
+    s.src = './assets/index-B9Kc_f47.js?v=20261220-rule-auth-fix';
     document.body.appendChild(s);
     refreshTradingDays();
     scheduleTradingDayRender();
