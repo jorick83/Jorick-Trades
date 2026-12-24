@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="./logo.png" />
     <link rel="apple-touch-icon" href="./logo.png" />
     <script src="./sync-config.js"></script>
-    <script defer src="./sync.js?v=20261223-confirmation-journal"></script>
+    <script defer src="./sync.js?v=20261225-fair-price-reversion"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-J3Vnt_Z4.css">
     <style>#sync-root[hidden], #sync-bar[hidden] { display: none !important; }</style>
   </head>
@@ -204,5 +204,192 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
       mountPlanIntro();
     })();
   </script>
+  <!-- Fair Price Reversion: separate replay view; legacy scalping data and journal remain unchanged. -->
+  <style>
+    .jorick-fair-active > :not(.jorick-fair-price) { display:none !important; }
+    .jorick-fair-price {color:#e2e8f0;min-width:0;display:grid;gap:18px;font:inherit;}
+    .jorick-fair-price *, .jorick-fair-price {box-sizing:border-box;}
+    .jorick-fair-price .fp-card {background:#0a1729;border:1px solid #285477;border-radius:14px;padding:clamp(16px,2.4vw,28px);min-width:0;}
+    .jorick-fair-price .fp-hero {background:radial-gradient(ellipse at 100% 0%,#183451 0%,#0a1729 60%);padding:clamp(20px,3vw,34px);}
+    .jorick-fair-price h2 {margin:0 0 8px;font-size:clamp(25px,3.3vw,38px);font-weight:750;line-height:1.15;color:#f8fafc;}
+    .jorick-fair-price h3 {margin:0 0 12px;font-size:19px;font-weight:700;color:#f8fafc;}
+    .jorick-fair-price h4 {margin:0 0 7px;font-size:15px;font-weight:700;color:#7dd3fc;}
+    .jorick-fair-price p {margin:7px 0;line-height:1.55;}
+    .jorick-fair-price .fp-note {font-size:12px;color:#a8bdd3;}
+    .jorick-fair-price .fp-motto {color:#6ee7b7;font-weight:650;font-style:italic;font-size:17px;}
+    .jorick-fair-price .fp-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+    .jorick-fair-price .fp-phase {background:#13253b;border:1px solid #294259;border-radius:10px;padding:15px;min-width:0;}
+    .jorick-fair-price .fp-phase strong {display:block;font-size:20px;color:#f8fafc;margin:5px 0;}
+    .jorick-fair-price .fp-phase time {color:#7dd3fc;font-weight:650;font-size:13px;}
+    .jorick-fair-price .fp-list {list-style:disc;margin:0;padding:0 0 0 19px;}
+    .jorick-fair-price .fp-list li {margin:7px 0;line-height:1.45;}
+    .jorick-fair-price .fp-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;}
+    .jorick-fair-price .fp-kpi {background:#14263b;border:1px solid #294259;border-radius:10px;padding:13px;min-width:0;}
+    .jorick-fair-price .fp-kpi span {display:block;color:#a8bdd3;font-size:12px;}
+    .jorick-fair-price .fp-kpi strong {display:block;font-size:clamp(19px,2.1vw,26px);font-weight:750;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+    .jorick-fair-price .fp-toolbar {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+    .jorick-fair-price .fp-toggle {display:flex;flex-wrap:wrap;gap:5px;padding:4px;background:#081222;border:1px solid #294259;border-radius:9px;}
+    .jorick-fair-price .fp-toggle button {border-radius:6px;padding:7px 11px;font-size:13px;color:#a8bdd3;cursor:pointer;background:transparent;}
+    .jorick-fair-price .fp-toggle button[aria-pressed="true"] {background:#214868;color:#fff;}
+    .jorick-fair-price .fp-toggle button:focus-visible {outline:2px solid #7dd3fc;outline-offset:2px;}
+    .jorick-fair-price .fp-up {color:#6ee7b7;}
+    .jorick-fair-price .fp-down {color:#fca5a5;}
+    .jorick-fair-price .fp-tablewrap {overflow-x:auto;margin-top:8px;}
+    .jorick-fair-price table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+    .jorick-fair-price td,.jorick-fair-price th {text-align:right;padding:10px 8px;white-space:nowrap;border-bottom:1px solid #294259;}
+    .jorick-fair-price th {color:#a8bdd3;font-weight:600;}
+    .jorick-fair-price th:first-child,.jorick-fair-price td:first-child {text-align:left;}
+    .jorick-fair-price canvas {display:block;width:100%;height:240px;}
+    .jorick-fair-price summary {cursor:pointer;font-weight:650;color:#7dd3fc;}
+    .jorick-fair-price .fp-separator {border-top:1px solid #294259;margin:18px 0;}
+    @media(max-width:640px) {.jorick-fair-price .fp-grid {grid-template-columns:1fr;} .jorick-fair-price .fp-kpis {grid-template-columns:repeat(2,minmax(0,1fr));} .jorick-fair-price td,.jorick-fair-price th {padding:8px 6px;} }
+  </style>
+  <template id="jorick-fair-price-template">
+    <section class="jorick-fair-price" aria-label="Fair Price Reversion">
+      <div class="fp-card fp-hero">
+        <h2>Fair Price Reversion</h2>
+        <p class="fp-motto">Avancerad marknadsläsning. Enkel exekvering.</p>
+        <p>En kompletterande NQ-modell inspirerad av JJ Simons Fair Pricing Theory, kombinerad med min Volume Profile-strategi. Fokus på mean reversion, tydliga entries och disciplin — inte på att jaga priset.</p>
+        <p class="fp-note">Replay / utvecklingsmodell. Separat från min ordinarie livejournal. Regler och statistisk edge är under utvärdering.</p>
+      </div>
+      <div class="fp-card">
+        <h3>Gameplan · New York AM</h3>
+        <p class="fp-note">1-minutsgraf · 09:30–11:00 New York (15:30–17:00 svensk vintertid). Markera NY Open, relevanta PD- och overnight-nivåer samt gamma innan sessionen.</p>
+        <div class="fp-grid" style="margin-top:14px">
+          <div class="fp-phase"><time>09:30–10:15 NY · Första 45 min</time><strong>NY Open</strong><p>Fast referens. Ovanför open söker jag short reversion, nedanför open long reversion. Jag flyttar inte öppningslinjen.</p></div>
+          <div class="fp-phase"><time>10:15–11:00 NY · Efter 45 min</time><strong>Developing POC</strong><p>Dagens löpande RTH-POC blir min dynamiska referens. Jag använder bara den POC som faktiskt är synlig vid entry.</p></div>
+        </div>
+        <div class="fp-separator"></div>
+        <div class="fp-grid">
+          <div>
+            <h4>Opening Continuation (valfri)</h4>
+            <ul class="fp-list">
+              <li>Endast under de första fem minuterna. Tydlig öppningsriktning och strukturbrott; helst i linje med HTF-bias (reversion av föregående 6–12 timmar).</li>
+              <li>Avstå vid otydlig öppningscandle, översträckning eller stark nivå i vägen. När momentum avtar, invänta bekräftad reversion.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Mean Reversion (huvudsetup)</h4>
+            <ul class="fp-list">
+              <li>Välj riktning mot aktuell referens. En stor rörelse bort från värdet är inte i sig en vändningssignal.</li>
+              <li>Invänta displacement eller BOS mot målet. Finns tillräckligt utrymme för planerad TP?</li>
+              <li>Vid tydlig POC-migration i trendens riktning: avvakta hellre än att fortsätta fada en trend.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Entry confirmation</h4>
+            <ul class="fp-list">
+              <li>Displacement: candle body större än föregående body i motsatt färg; close bortom föregående high/low. Undvik stor avvisande wick i handelsriktningen.</li>
+              <li>BOS: stängning bortom bekräftad swing high/low (wick högre/lägre än båda intilliggande candles). Starkare alternativ när reaktionen är otydlig.</li>
+              <li>Vänta på candle close. CVD, footprint och absorption är extra kontext — inte ett krav att tolka varje förändring.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Location &amp; filter</h4>
+            <ul class="fp-list">
+              <li>PDVAH, PDVAL, IB High/Low, Overnight, Imbalance H/L och Gamma: kontrollera om en stark nivå ligger i vägen för traden.</li>
+              <li>Reaktion från en betydelsefull nivå, absorption eller trapped traders kan ge extra konfluens.</li>
+              <li>Priset långt från NY Open medan POC ligger kvar kan stödja reversion-hypotesen. Migrerande POC är ett varningstecken, inte en ensam entrysignal.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fp-separator"></div>
+        <h4>Risk &amp; exekvering</h4>
+        <ul class="fp-list">
+          <li>Standardtest: 25 punkter SL (100 ticks) / 38 punkter TP (152 ticks), RR 1:1,52. Break-even cirka 39,7 % före avgifter.</li>
+          <li>Alternativ vid stor öppningscandle (&gt;25 punkter): 50/76 punkter med reducerad storlek. Testa separat; inte ett krav på alla trades.</li>
+          <li>Planerad prop-risk omkring $250 per trade: 5 MNQ vid 25 punkter, högst 2 MNQ vid 50 punkter om $250 är taket före avgifter/slippage. Replay körs med 1 NQ.</li>
+          <li>Avstå om det inte finns utrymme mot målet (testregel: minst 80 % av planerad TP). Avbryt reversion efter tre förluster i rad under sessionen som en separat disciplinregel att utvärdera.</li>
+          <li>Dokumentera setup, aktuell Fair Price, POC, PD-filter och utfall. Behåll riskdisciplin och undvik att öka antalet trades för sakens skull.</li>
+        </ul>
+        <p class="fp-note">45-minutersbytet är min egen testregel, inte JJ Simons originalmodell. Risk och entryregler är föreslagna replay-parametrar, inte verifierat optimala.</p>
+      </div>
+      <div class="fp-card">
+        <div class="fp-toolbar">
+          <div><h3>Replaystatistik</h3><p class="fp-note" data-fp-period></p></div>
+          <div class="fp-toggle" role="group" aria-label="Visa kontraktsstorlek">
+            <button type="button" data-fp-factor="1" aria-pressed="true">1 NQ · Replay</button>
+            <button type="button" data-fp-factor="0.5" aria-pressed="false">5 MNQ · Simulerat</button>
+          </div>
+        </div>
+        <p class="fp-note" data-fp-mode role="status"></p>
+        <div class="fp-kpis" data-fp-kpis></div>
+        <h4>Equity curve · ackumulerat P/L per avslutad trade</h4>
+        <canvas data-fp-chart role="img" aria-label="Ackumulerat replayresultat i USD per avslutad trade"></canvas>
+        <div class="fp-separator"></div>
+        <h4>Resultat per handelsdag</h4>
+        <div class="fp-tablewrap"><table><thead><tr><th>Datum</th><th>Trades</th><th>V</th><th>F</th><th>Win rate</th><th>Resultat</th><th>Ack.</th></tr></thead><tbody data-fp-daily></tbody></table></div>
+        <details style="margin-top:16px"><summary>Resultat per trade</summary><div class="fp-tablewrap"><table><thead><tr><th>Trade</th><th>Datum</th><th>P/L</th><th>Ack.</th></tr></thead><tbody data-fp-trades></tbody></table></div></details>
+        <p class="fp-note">Källa: jj simons 2.csv · 63 unika avslutade NQ-trades; exporten omfattar de tidigare tradesen och har inte dubbelräknats. Provision i exporten: $0. Max drawdown är beräknad på avslutade trades, inte intratrade. MNQ-vyn är en teoretisk halvering av dollarresultatet och tar inte hänsyn till eventuella extra avgifter/slippage.</p>
+        <p class="fp-note">Exporten saknar setup- och Fair Price-taggar. Statistiken avser hela replaytestet, inte ett verifierat test av enbart 45-minutersbytet. Fem handelsdagar räcker inte för att bevisa en robust edge.</p>
+      </div>
+    </section>
+  </template>
+  <script>
+    (() => {
+      'use strict';
+      const root = document.getElementById('root');
+      const template = document.getElementById('jorick-fair-price-template');
+      // Aggregated anonymized replay export; no account details or live journal storage.
+      const days = [["2026-12-01",[-415,700,725,730,-795,-785,755,750,-510,745,-530,-520,-500,-520,765,-515,710]],["2026-12-02",[-515,-495,750,775,785,765,775,-500,-510,760,770,-510,-500]],["2026-12-03",[785,-495,-560,-490,-515,790,775,760,-495,5,760,-510,-505]],["2026-12-04",[-505,760,-505,-515,-515,770,-575,-505,-505]],["2026-12-07",[1270,-530,720,755,-515,-510,785,-530,325,615,645]]];
+      const trades = days.flatMap(([date, values]) => values.map(value => ({date,value})));
+      const money = n => new Intl.NumberFormat('sv-SE',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+      const pct = n => (n*100).toLocaleString('sv-SE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+      const sum = a => a.reduce((s,n)=>s+n,0);
+      const stats = values => {
+        const w=values.filter(n=>n>0),l=values.filter(n=>n<0),eq=[0];
+        let peak=0,dd=0;
+        for(const n of values){const next=eq.at(-1)+n;eq.push(next);peak=Math.max(peak,next);dd=Math.max(dd,peak-next);}
+        return {count:values.length,w:w.length,l:l.length,net:sum(values),pf:l.length?sum(w)/-sum(l):null,expectancy:sum(values)/values.length,dd,avgWin:sum(w)/w.length,avgLoss:sum(l)/l.length,eq};
+      };
+      let factor=1, resizeObserver=null, mounted=null, scheduled=false;
+      function draw(canvas, eq){
+        const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
+        const dpr=Math.min(window.devicePixelRatio||1,2);
+        canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+        const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+        const min=Math.min(...eq,0),max=Math.max(...eq,0),pad=(max-min||1)*.08,lo=min-pad,hi=max+pad;
+        const left=width<420?65:82,right=14,top=13,bottom=height-25;
+        const x=i=>left+(width-left-right)*i/(eq.length-1),y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
+        ctx.font='11px system-ui';ctx.textBaseline='middle';ctx.fillStyle='#a8bdd3';ctx.strokeStyle='#294259';
+        for(let i=0;i<5;i++){const n=hi-(hi-lo)*i/4,pos=y(n);ctx.beginPath();ctx.moveTo(left,pos);ctx.lineTo(width-right,pos);ctx.stroke();ctx.fillText('$'+Math.round(n).toLocaleString('sv-SE'),4,pos);}
+        ctx.setLineDash([4,4]);ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(left,y(0));ctx.lineTo(width-right,y(0));ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle='#6ee7b7';ctx.lineWidth=2.5;ctx.beginPath();eq.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+        ctx.beginPath();ctx.arc(x(eq.length-1),y(eq.at(-1)),3,0,Math.PI*2);ctx.fillStyle='#6ee7b7';ctx.fill();
+        ctx.fillStyle='#a8bdd3';ctx.fillText('0',left,height-9);ctx.textAlign='right';ctx.fillText((eq.length-1)+' trades',width-right,height-9);
+        canvas.setAttribute('aria-label','Equity curve: '+money(eq.at(-1))+' efter '+(eq.length-1)+' trades');
+      }
+      function add(parent,tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;parent.append(node);return node;}
+      const color=n=>n<0?'fp-down':n>0?'fp-up':'';
+      function render(section){
+        const vals=trades.map(t=>t.value*factor),s=stats(vals);
+        section.querySelector('[data-fp-period]').textContent=days[0][0]+' – '+days.at(-1)[0]+' · '+days.length+' handelsdagar';
+        section.querySelector('[data-fp-mode]').textContent=factor===1?'Verkliga replayresultat från CSV · 1 NQ, före ej redovisade avgifter.':'Teoretisk omräkning · 5 MNQ, ej faktisk handel.';
+        section.querySelectorAll('[data-fp-factor]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.fpFactor)===factor)));
+        const grid=section.querySelector('[data-fp-kpis]');grid.replaceChildren();
+        const kpis=[['Resultat',money(s.net),color(s.net)],['Win rate',pct(s.w/s.count)],['Trades',s.count+' · '+s.w+'V/'+s.l+'F'],['Profit factor',s.pf.toFixed(2)],['Expectancy / trade',money(s.expectancy),color(s.expectancy)],['Max drawdown',money(-s.dd),'fp-down'],['Trades / dag',(s.count/days.length).toLocaleString('sv-SE',{maximumFractionDigits:1})],['Lönsamma dagar',days.filter(([,a])=>sum(a)>0).length+' av '+days.length],['Snittvinst',money(s.avgWin),'fp-up'],['Snittförlust',money(s.avgLoss),'fp-down']];
+        for(const [label,value,cls] of kpis){const d=add(grid,'div','','fp-kpi');add(d,'span',label);add(d,'strong',String(value),cls);}
+        const dayBody=section.querySelector('[data-fp-daily]');dayBody.replaceChildren();let acc=0;
+        for(const [date,original] of days){const ds=stats(original.map(n=>n*factor));acc+=ds.net;const row=add(dayBody,'tr','');for(const [v,c] of [[date],[ds.count],[ds.w],[ds.l],[pct(ds.w/ds.count)],[money(ds.net),color(ds.net)],[money(acc),color(acc)]])add(row,'td',String(v),c);}
+        const tradeBody=section.querySelector('[data-fp-trades]');tradeBody.replaceChildren();trades.forEach((t,i)=>{const row=add(tradeBody,'tr','');for(const [v,c] of [[i+1],[t.date],[money(vals[i]),color(vals[i])],[money(s.eq[i+1]),color(s.eq[i+1])]])add(row,'td',String(v),c);});
+        draw(section.querySelector('canvas'),s.eq);
+      }
+      function mount(){
+        scheduled=false;
+        const tab=root.querySelector('[role="tab"][id$="-trigger-micro-range-scalping"], [role="tab"][aria-controls$="-content-micro-range-scalping"], [role="tab"][data-value="micro-range-scalping"]');
+        if(tab && tab.textContent.trim()!=='Fair Price Reversion')tab.textContent='Fair Price Reversion';
+        const panel=root.querySelector('[role="tabpanel"][data-value="micro-range-scalping"], [role="tabpanel"][id$="-content-micro-range-scalping"]');
+        if(!panel||panel.hidden||panel.dataset.state==='inactive'||!panel.firstElementChild){if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}mounted=null;return;}
+        panel.classList.add('jorick-fair-active');
+        let section=panel.querySelector('.jorick-fair-price');
+        if(!section){section=template.content.firstElementChild.cloneNode(true);panel.prepend(section);section.querySelectorAll('[data-fp-factor]').forEach(b=>b.addEventListener('click',()=>{factor=Number(b.dataset.fpFactor);render(section);}));render(section);}
+        if(mounted!==section){if(resizeObserver)resizeObserver.disconnect();mounted=section;resizeObserver=new ResizeObserver(()=>{if(section.isConnected)draw(section.querySelector('canvas'),stats(trades.map(t=>t.value*factor)).eq);});resizeObserver.observe(section.querySelector('canvas'));}
+      }
+      function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(mount);}}
+      new MutationObserver(schedule).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-state']});
+      schedule();
+    })();
+  </script>
+
 </body>
 </html>
