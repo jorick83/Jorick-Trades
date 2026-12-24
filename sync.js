@@ -40,7 +40,8 @@
     document.body.appendChild(s);
     refreshTradingDays();
     scheduleTradingDayRender();
-    setupMicroRangeProgress();
+    // Keep the legacy scalping dashboard available to older page versions.
+    if (!document.getElementById('jorick-fair-price-template')) setupMicroRangeProgress();
   }
   async function request(path, options = {}) {
     const response = await fetch(base + path, { ...options, headers: { ...authHeaders(), ...(options.headers || {}) }, cache: 'no-store' });
