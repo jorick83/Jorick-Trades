@@ -217,6 +217,10 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
     .jorick-opening-plan p {margin:7px 0;line-height:1.55;}
     .jorick-opening-plan .op-note {font-size:13px;color:#a8bdd3;}
     .jorick-opening-plan .op-motto {color:#6ee7b7;font-weight:650;font-style:italic;font-size:17px;}
+    .jorick-opening-plan .op-model-nav {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+    .jorick-opening-plan .op-model-nav a {display:inline-flex;align-items:center;padding:10px 14px;border:1px solid #52709b;border-radius:8px;background:#14263b;color:#bae6fd;font-weight:650;text-decoration:none;}
+    .jorick-opening-plan .op-model-nav a:hover,.jorick-opening-plan .op-model-nav a:focus-visible {border-color:#7dd3fc;background:#183451;outline-offset:3px;}
+    .jorick-opening-plan [id] {scroll-margin-top:24px;}
     .jorick-opening-plan .op-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
     .jorick-opening-plan .op-box {background:#13253b;border:1px solid #294259;border-radius:10px;padding:15px;min-width:0;}
     .jorick-opening-plan .op-time {color:#7dd3fc;font-weight:700;font-size:14px;}
@@ -250,8 +254,9 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
         <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
         <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
+        <nav class="op-model-nav" aria-label="Opening-strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a></nav>
       </div>
-      <div class="op-card">
+      <div class="op-card" id="jorick-opening-core">
         <h3>Min dagliga checklista</h3>
         <div class="op-check" aria-label="Förberedelser före handel">
           <label><input type="checkbox">5-minuters candles och fast NY Open-linje (09:30).</label>
@@ -331,6 +336,62 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-note">Kostnadsantagande: $2,50 per MNQ round trip inklusive courtage och slippage; stresstest med $4,50 gav +$12 346. Drawdown beräknad från avslutade trades, inte intratrade eller propfirmens trailing drawdown. Vid okänd intraminutordning prioriterades stop loss.</p>
         <p class="op-warning">Historiken har använts i tidigare strategisökningar. Kombinationen och stopvalet är efterhandsval, inte ett nytt oberoende out-of-sample-test. Resultaten är hypotetiska och garanterar inte framtida lönsamhet. Min replayjournal hålls separat från dessa siffror.</p>
       </div>
+      <div class="op-card op-hero" id="jorick-ivb30">
+        <h2>30 min IVB Break &amp; Retest</h2>
+        <p>En separat NQ-modell för den senare delen av öppningen. Breakout bestämmer riktningen; invänta en bekräftad retest i stället för att jaga första utbrottet.</p>
+        <p class="op-time">IVB: 09:30–10:00 NY (normalt 15:30–16:00 svensk tid) · Handelsfönster: 10:30–11:25 NY (normalt 16:30–17:25 svensk tid).</p>
+        <p class="op-note">Tiderna tolkas utifrån NY Open; under olika sommartidsomställningar gäller +5 timmar i Sverige i stället för +6.</p>
+      </div>
+      <div class="op-card">
+        <h3>1. Markera och invänta utbrottet</h3>
+        <ul class="op-list">
+          <li>Ställ in IVB på 30 minuter i Deepcharts och använd 5-minuterscandles för signaler.</li>
+          <li>Lås high och low för de första 30 minuterna efter NY Open. Flytta inte nivåerna under sessionen.</li>
+          <li>Under det sena handelsfönstret: invänta en färdig 5-minuterscandle som stänger utanför IVB. Stängning ovanför IVB high ger long-riktning, stängning under IVB low ger short-riktning.</li>
+          <li>En wick utanför IVB räcker inte. Modellen är inte en fade och använder inte 09:00/09:30-biasen från 5-minutersmodellen.</li>
+        </ul>
+      </div>
+      <div class="op-card">
+        <h3>2. Bekräftad retest – simträning</h3>
+        <div class="op-grid">
+          <div class="op-box"><h4 class="op-up">Long</h4><p>Efter utbrott uppåt: priset återtestar IVB high. Som praktisk simregel inväntas en färdig 5-minuterscandle som berör nivån och stänger ovanför den. Entry vid nästa candles open.</p></div>
+          <div class="op-box"><h4 class="op-down">Short</h4><p>Efter utbrott nedåt: priset återtestar IVB low. Som praktisk simregel inväntas en färdig 5-minuterscandle som berör nivån och stänger under den. Entry vid nästa candles open.</p></div>
+        </div>
+        <p class="op-warning">Den tidigare backtestbeskrivningen anger ”bekräftad 5-minutersretest i utbrottets riktning”, men exakt candlevillkor och entry har inte kunnat återverifieras. Reglerna ovan är en föreslagen operationalisering för sim, inte en verifierad exakt reproduktion av backtestet.</p>
+      </div>
+      <div class="op-card">
+        <h3>3. Bracket och risk</h3>
+        <div class="op-grid">
+          <div class="op-box"><h4>Stop loss</h4><p><strong>250 ticks · 62,5 punkter</strong></p><p class="op-note">1 MNQ: $125 nominell stopprisk.</p></div>
+          <div class="op-box"><h4>Take profit</h4><p><strong>500 ticks · 125 punkter</strong> (2R)</p><p class="op-note">1 MNQ: $250 nominellt mål.</p></div>
+        </div>
+        <ul class="op-list">
+          <li>Max en trade per dag. Ingen ny entry efter 11:25 NY; stäng kvarvarande position senast 11:30 NY (normalt 17:30 svensk tid).</li>
+          <li>Ingen trade om retesten uteblir. Följ samma regel även efter en missad signal.</li>
+          <li>Kontrollera sammanlagd risk om strategin överlappar Volume Profile eller en kvarvarande Opening-position. Bracketbeloppen är före avgifter och slippage.</li>
+        </ul>
+        <div class="op-check" aria-label="30-minuters IVB checklista">
+          <label><input type="checkbox">30-min IVB låst och 5-minutersgraf vald.</label>
+          <label><input type="checkbox">Giltigt utbrott och bekräftad retest i samma riktning.</label>
+          <label><input type="checkbox">Rätt handelsfönster, OCO 250/500 ticks och risk kontrollerad.</label>
+          <label><input type="checkbox">Ingen tidigare IVB 30-trade idag.</label>
+        </div>
+        <button type="button" class="op-reset" data-ivb-reset>Återställ IVB-checklistan</button>
+      </div>
+      <div class="op-card">
+        <h3>Tidigare redovisat backtest · sen IVB-modell</h3>
+        <div class="op-kpis">
+          <div class="op-kpi"><span>Trades</span><strong>139</strong></div>
+          <div class="op-kpi"><span>Profit factor</span><strong>1,18</strong></div>
+          <div class="op-kpi"><span>Winrate</span><strong>48,2 %</strong></div>
+          <div class="op-kpi"><span>Expectancy per trade</span><strong class="op-up">+0,068R</strong></div>
+          <div class="op-kpi"><span>Expectancy per månad</span><strong class="op-up">+0,33R</strong></div>
+          <div class="op-kpi"><span>Max realiserad drawdown (rapporterad)</span><strong class="op-down">$1 180</strong></div>
+        </div>
+        <p class="op-note">Siffrorna kommer från tidigare redovisning efter courtage och slippage. Exakt kostnadsantagande och kontraktsstorlek har inte verifierats här; drawdown kan därför inte direkt översättas till ett propkontos riskgräns. Ingen ny testkörning eller oberoende out-of-sample-verifiering har gjorts. PF 1,18 innebär en relativt liten historisk marginal.</p>
+        <p class="op-warning">Testa i sim som separat modell. Resultatet är hypotetiskt och ska inte tillskrivas den föreslagna exakta retestregeln innan den backtestats.</p>
+        <p><a href="#jorick-opening-core" style="color:#7dd3fc">Tillbaka till 5 min Opening</a></p>
+      </div>
     </section>
   </template>
   <script>
@@ -350,8 +411,15 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         const section = template.content.firstElementChild.cloneNode(true);
         panel.prepend(section);
         section.querySelector('[data-op-reset]').addEventListener('click', () => {
-          section.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+          section.querySelector('[data-op-reset]').parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
         });
+        section.querySelector('[data-ivb-reset]').addEventListener('click', event => {
+          event.currentTarget.parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+        });
+        section.querySelectorAll('a[href^="#jorick-"]').forEach(link => link.addEventListener('click', event => {
+          const destination = section.querySelector(link.getAttribute('href'));
+          if (destination) { event.preventDefault(); destination.scrollIntoView({behavior:'smooth',block:'start'}); }
+        }));
       }
       function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(mount); } }
       new MutationObserver(schedule).observe(root, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-state']});
