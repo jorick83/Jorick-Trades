@@ -204,124 +204,132 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
       mountPlanIntro();
     })();
   </script>
-  <!-- Fair Price Reversion: separate replay view; legacy scalping data and journal remain unchanged. -->
+  <!-- Opening Continuation & Pullback: replace the replay view only; journal data stays unchanged. -->
   <style>
-    .jorick-fair-active > :not(.jorick-fair-price) { display:none !important; }
-    .jorick-fair-price {color:#e2e8f0;min-width:0;display:grid;gap:18px;font:inherit;}
-    .jorick-fair-price *, .jorick-fair-price {box-sizing:border-box;}
-    .jorick-fair-price .fp-card {background:#0a1729;border:1px solid #285477;border-radius:14px;padding:clamp(16px,2.4vw,28px);min-width:0;}
-    .jorick-fair-price .fp-hero {background:radial-gradient(ellipse at 100% 0%,#183451 0%,#0a1729 60%);padding:clamp(20px,3vw,34px);}
-    .jorick-fair-price h2 {margin:0 0 8px;font-size:clamp(25px,3.3vw,38px);font-weight:750;line-height:1.15;color:#f8fafc;}
-    .jorick-fair-price h3 {margin:0 0 12px;font-size:19px;font-weight:700;color:#f8fafc;}
-    .jorick-fair-price h4 {margin:0 0 7px;font-size:15px;font-weight:700;color:#7dd3fc;}
-    .jorick-fair-price p {margin:7px 0;line-height:1.55;}
-    .jorick-fair-price .fp-note {font-size:12px;color:#a8bdd3;}
-    .jorick-fair-price .fp-motto {color:#6ee7b7;font-weight:650;font-style:italic;font-size:17px;}
-    .jorick-fair-price .fp-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
-    .jorick-fair-price .fp-phase {background:#13253b;border:1px solid #294259;border-radius:10px;padding:15px;min-width:0;}
-    .jorick-fair-price .fp-phase strong {display:block;font-size:20px;color:#f8fafc;margin:5px 0;}
-    .jorick-fair-price .fp-phase time {color:#7dd3fc;font-weight:650;font-size:13px;}
-    .jorick-fair-price .fp-list {list-style:disc;margin:0;padding:0 0 0 19px;}
-    .jorick-fair-price .fp-list li {margin:7px 0;line-height:1.45;}
-    .jorick-fair-price .fp-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;}
-    .jorick-fair-price .fp-kpi {background:#14263b;border:1px solid #294259;border-radius:10px;padding:13px;min-width:0;}
-    .jorick-fair-price .fp-kpi span {display:block;color:#a8bdd3;font-size:12px;}
-    .jorick-fair-price .fp-kpi strong {display:block;font-size:clamp(19px,2.1vw,26px);font-weight:750;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
-    .jorick-fair-price .fp-toolbar {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
-    .jorick-fair-price .fp-toggle {display:flex;flex-wrap:wrap;gap:5px;padding:4px;background:#081222;border:1px solid #294259;border-radius:9px;}
-    .jorick-fair-price .fp-toggle button {border-radius:6px;padding:7px 11px;font-size:13px;color:#a8bdd3;cursor:pointer;background:transparent;}
-    .jorick-fair-price .fp-toggle button[aria-pressed="true"] {background:#214868;color:#fff;}
-    .jorick-fair-price .fp-toggle button:focus-visible {outline:2px solid #7dd3fc;outline-offset:2px;}
-    .jorick-fair-price .fp-up {color:#6ee7b7;}
-    .jorick-fair-price .fp-down {color:#fca5a5;}
-    .jorick-fair-price .fp-tablewrap {overflow-x:auto;margin-top:8px;}
-    .jorick-fair-price table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
-    .jorick-fair-price td,.jorick-fair-price th {text-align:right;padding:10px 8px;white-space:nowrap;border-bottom:1px solid #294259;}
-    .jorick-fair-price th {color:#a8bdd3;font-weight:600;}
-    .jorick-fair-price th:first-child,.jorick-fair-price td:first-child {text-align:left;}
-    .jorick-fair-price canvas {display:block;width:100%;height:240px;}
-    .jorick-fair-price summary {cursor:pointer;font-weight:650;color:#7dd3fc;}
-    .jorick-fair-price .fp-separator {border-top:1px solid #294259;margin:18px 0;}
-    @media(max-width:640px) {.jorick-fair-price .fp-grid {grid-template-columns:1fr;} .jorick-fair-price .fp-kpis {grid-template-columns:repeat(2,minmax(0,1fr));} .jorick-fair-price td,.jorick-fair-price th {padding:8px 6px;} }
+    .jorick-opening-active > :not(.jorick-opening-plan) { display:none !important; }
+    .jorick-opening-plan {color:#e2e8f0;min-width:0;display:grid;gap:16px;font:inherit;}
+    .jorick-opening-plan, .jorick-opening-plan * {box-sizing:border-box;}
+    .jorick-opening-plan .op-card {background:#0a1729;border:1px solid #285477;border-radius:14px;padding:clamp(16px,2.4vw,28px);min-width:0;}
+    .jorick-opening-plan .op-hero {background:radial-gradient(ellipse at 100% 0%,#183451 0%,#0a1729 60%);}
+    .jorick-opening-plan h2 {margin:0 0 10px;font-size:clamp(26px,3.3vw,40px);font-weight:750;line-height:1.15;color:#f8fafc;}
+    .jorick-opening-plan h3 {margin:0 0 12px;font-size:20px;font-weight:700;color:#f8fafc;}
+    .jorick-opening-plan h4 {margin:0 0 7px;font-size:15px;font-weight:700;color:#7dd3fc;}
+    .jorick-opening-plan p {margin:7px 0;line-height:1.55;}
+    .jorick-opening-plan .op-note {font-size:13px;color:#a8bdd3;}
+    .jorick-opening-plan .op-motto {color:#6ee7b7;font-weight:650;font-style:italic;font-size:17px;}
+    .jorick-opening-plan .op-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+    .jorick-opening-plan .op-box {background:#13253b;border:1px solid #294259;border-radius:10px;padding:15px;min-width:0;}
+    .jorick-opening-plan .op-time {color:#7dd3fc;font-weight:700;font-size:14px;}
+    .jorick-opening-plan .op-list {list-style:disc;margin:0;padding:0 0 0 20px;}
+    .jorick-opening-plan .op-list li {margin:8px 0;line-height:1.5;}
+    .jorick-opening-plan .op-check {display:grid;gap:9px;margin:12px 0;}
+    .jorick-opening-plan .op-check label {display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border:1px solid #294259;background:#13253b;border-radius:8px;line-height:1.45;cursor:pointer;}
+    .jorick-opening-plan .op-check input {width:19px;height:19px;flex-shrink:0;accent-color:#34d399;margin-top:1px;}
+    .jorick-opening-plan .op-check input:focus-visible,.jorick-opening-plan button:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px;}
+    .jorick-opening-plan .op-reset {padding:8px 13px;border:1px solid #52709b;border-radius:7px;color:#dbeafe;background:#14263b;cursor:pointer;font-size:13px;}
+    .jorick-opening-plan .op-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0;}
+    .jorick-opening-plan .op-kpi {background:#14263b;border:1px solid #294259;border-radius:10px;padding:13px;min-width:0;}
+    .jorick-opening-plan .op-kpi span {display:block;color:#a8bdd3;font-size:12px;}
+    .jorick-opening-plan .op-kpi strong {display:block;font-size:clamp(19px,2.1vw,27px);font-weight:750;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+    .jorick-opening-plan .op-up {color:#6ee7b7;}
+    .jorick-opening-plan .op-down {color:#fca5a5;}
+    .jorick-opening-plan .op-warning {border-left:3px solid #fbbf24;background:#fbbf2410;padding:12px 14px;border-radius:6px;color:#fde68a;}
+    .jorick-opening-plan .op-tablewrap {overflow-x:auto;margin-top:10px;}
+    .jorick-opening-plan table {width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
+    .jorick-opening-plan td,.jorick-opening-plan th {text-align:right;padding:10px 8px;white-space:nowrap;border-bottom:1px solid #294259;}
+    .jorick-opening-plan th {color:#a8bdd3;font-weight:600;}
+    .jorick-opening-plan th:first-child,.jorick-opening-plan td:first-child {text-align:left;}
+    .jorick-opening-plan summary {cursor:pointer;font-weight:650;color:#7dd3fc;}
+    .jorick-opening-plan .op-separator {border-top:1px solid #294259;margin:18px 0;}
+    @media(max-width:640px) {.jorick-opening-plan .op-grid {grid-template-columns:1fr;} .jorick-opening-plan .op-kpis {grid-template-columns:repeat(2,minmax(0,1fr));} .jorick-opening-plan td,.jorick-opening-plan th {padding:8px 6px;} }
   </style>
-  <template id="jorick-fair-price-template">
-    <section class="jorick-fair-price" aria-label="Fair Price Reversion">
-      <div class="fp-card fp-hero">
-        <h2>Fair Price Reversion</h2>
-        <p class="fp-motto">Avancerad marknadsläsning. Enkel exekvering.</p>
-        <p>En kompletterande NQ-modell inspirerad av JJ Simons Fair Pricing Theory, kombinerad med min Volume Profile-strategi. Fokus på mean reversion, tydliga entries och disciplin — inte på att jaga priset.</p>
-        <p class="fp-note">Replay / utvecklingsmodell. Separat från min ordinarie livejournal. Regler och statistisk edge är under utvärdering.</p>
+  <template id="jorick-opening-template">
+    <section class="jorick-opening-plan" aria-label="Opening Continuation &amp; Pullback">
+      <div class="op-card op-hero">
+        <h2>Opening Continuation &amp; Pullback</h2>
+        <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
+        <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
+        <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
       </div>
-      <div class="fp-card">
-        <h3>Gameplan · New York AM</h3>
-        <p class="fp-note">1-minutsgraf · 09:30–11:00 New York (15:30–17:00 svensk vintertid). Markera NY Open, relevanta PD- och overnight-nivåer samt gamma innan sessionen.</p>
-        <div class="fp-grid" style="margin-top:14px">
-          <div class="fp-phase"><time>09:30–10:15 NY · Första 45 min</time><strong>NY Open</strong><p>Fast referens. Ovanför open söker jag short reversion, nedanför open long reversion. Jag flyttar inte öppningslinjen.</p></div>
-          <div class="fp-phase"><time>10:15–11:00 NY · Efter 45 min</time><strong>Developing POC</strong><p>Dagens löpande RTH-POC blir min dynamiska referens. Jag använder bara den POC som faktiskt är synlig vid entry.</p></div>
+      <div class="op-card">
+        <h3>Min dagliga checklista</h3>
+        <div class="op-check" aria-label="Förberedelser före handel">
+          <label><input type="checkbox">5-minuters candles och fast NY Open-linje (09:30).</label>
+          <label><input type="checkbox">Markerat öppningspriset för 09:00 och 09:30. Fastställt bias utan att ändra den senare.</label>
+          <label><input type="checkbox">09:30–09:35 har stängt i samma riktning som bias. Annars ingen Opening-trade idag.</label>
+          <label><input type="checkbox">Rätt OCO-bracket för Continuation respektive Pullback, och kontrollerad total risk.</label>
+          <label><input type="checkbox">Inga spontana entries, inga flyttade stoppar och ingen jakt på förluster.</label>
         </div>
-        <div class="fp-separator"></div>
-        <div class="fp-grid">
-          <div>
-            <h4>Opening Continuation (valfri)</h4>
-            <ul class="fp-list">
-              <li>Endast under de första fem minuterna. Tydlig öppningsriktning och strukturbrott; helst i linje med HTF-bias (reversion av föregående 6–12 timmar).</li>
-              <li>Avstå vid otydlig öppningscandle, översträckning eller stark nivå i vägen. När momentum avtar, invänta bekräftad reversion.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Mean Reversion (huvudsetup)</h4>
-            <ul class="fp-list">
-              <li>Välj riktning mot aktuell referens. En stor rörelse bort från värdet är inte i sig en vändningssignal.</li>
-              <li>Invänta displacement eller BOS mot målet. Finns tillräckligt utrymme för planerad TP?</li>
-              <li>Vid tydlig POC-migration i trendens riktning: avvakta hellre än att fortsätta fada en trend.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Entry confirmation</h4>
-            <ul class="fp-list">
-              <li>Displacement: candle body större än föregående body i motsatt färg; close bortom föregående high/low. Undvik stor avvisande wick i handelsriktningen.</li>
-              <li>BOS: stängning bortom bekräftad swing high/low (wick högre/lägre än båda intilliggande candles). Starkare alternativ när reaktionen är otydlig.</li>
-              <li>Vänta på candle close. CVD, footprint och absorption är extra kontext — inte ett krav att tolka varje förändring.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Location &amp; filter</h4>
-            <ul class="fp-list">
-              <li>PDVAH, PDVAL, IB High/Low, Overnight, Imbalance H/L och Gamma: kontrollera om en stark nivå ligger i vägen för traden.</li>
-              <li>Reaktion från en betydelsefull nivå, absorption eller trapped traders kan ge extra konfluens.</li>
-              <li>Priset långt från NY Open medan POC ligger kvar kan stödja reversion-hypotesen. Migrerande POC är ett varningstecken, inte en ensam entrysignal.</li>
-            </ul>
-          </div>
+        <button type="button" class="op-reset" data-op-reset>Återställ checklistan</button>
+        <p class="op-note">Checklistan är ett stöd för dagens simträning. Den sparar inga handelsdata.</p>
+      </div>
+      <div class="op-card">
+        <h3>1. Bias – innan första entry</h3>
+        <p>Jämför <strong>öppningspriset 09:30</strong> med <strong>öppningspriset 09:00</strong>. Använd öppningspris, inte stängningspris.</p>
+        <div class="op-grid">
+          <div class="op-box"><h4 class="op-up">Bullish</h4><p>09:30 open är högre än 09:00 open. Första 5-minuterscandlen måste stänga grönt (close &gt; open). Endast long.</p></div>
+          <div class="op-box"><h4 class="op-down">Bearish</h4><p>09:30 open är lägre än 09:00 open. Första 5-minuterscandlen måste stänga lila (close &lt; open). Endast short.</p></div>
         </div>
-        <div class="fp-separator"></div>
-        <h4>Risk &amp; exekvering</h4>
-        <ul class="fp-list">
-          <li>Standardtest: 25 punkter SL (100 ticks) / 38 punkter TP (152 ticks), RR 1:1,52. Break-even cirka 39,7 % före avgifter.</li>
-          <li>Alternativ vid stor öppningscandle (&gt;25 punkter): 50/76 punkter med reducerad storlek. Testa separat; inte ett krav på alla trades.</li>
-          <li>Planerad prop-risk omkring $250 per trade: 5 MNQ vid 25 punkter, högst 2 MNQ vid 50 punkter om $250 är taket före avgifter/slippage. Replay körs med 1 NQ.</li>
-          <li>Avstå om det inte finns utrymme mot målet (testregel: minst 80 % av planerad TP). Avbryt reversion efter tre förluster i rad under sessionen som en separat disciplinregel att utvärdera.</li>
-          <li>Dokumentera setup, aktuell Fair Price, POC, PD-filter och utfall. Behåll riskdisciplin och undvik att öka antalet trades för sakens skull.</li>
+        <p class="op-warning">Om priserna är lika, första candlen är en doji eller dess riktning är motsatt bias: ingen trade med denna modell den dagen. Ingen bias-flip, inte ens om marknaden senare vänder.</p>
+      </div>
+      <div class="op-card">
+        <h3>2. Opening Continuation</h3>
+        <p class="op-time">Entry 09:35 · 09:40 · 09:45 NY (normalt 15:35 · 15:40 · 15:45 svensk tid)</p>
+        <ul class="op-list">
+          <li>Long: en färdig 5-minuterscandle stänger strikt över föregående candles high (inklusive wick).</li>
+          <li>Short: en färdig 5-minuterscandle stänger strikt under föregående candles low (inklusive wick).</li>
+          <li>Första signalen jämförs med 09:25-candlen. Entry vid nästa candles öppning. Wick-brott eller rätt färg ensam räcker inte.</li>
+          <li>Varje giltig signal vid de tre entrytidpunkterna är en separat trade. Backtestet tillåter överlappande positioner, max tre, med egen SL/TP. En tidigare stop-out utesluter inte nästa giltiga signal.</li>
+          <li>Inga nya Continuation-entries efter 09:45. Öppna positioner får nå sin SL/TP eller stängs senast 11:00 NY (normalt 17:00).</li>
         </ul>
-        <p class="fp-note">45-minutersbytet är min egen testregel, inte JJ Simons originalmodell. Risk och entryregler är föreslagna replay-parametrar, inte verifierat optimala.</p>
-      </div>
-      <div class="fp-card">
-        <div class="fp-toolbar">
-          <div><h3>Replaystatistik</h3><p class="fp-note" data-fp-period></p></div>
-          <div class="fp-toggle" role="group" aria-label="Visa kontraktsstorlek">
-            <button type="button" data-fp-factor="1" aria-pressed="true">1 NQ · Replay</button>
-            <button type="button" data-fp-factor="0.5" aria-pressed="false">5 MNQ · Simulerat</button>
-          </div>
+        <div class="op-separator"></div>
+        <div class="op-grid">
+          <div class="op-box"><h4>Stop loss</h4><p><strong>250 ticks · 62,5 punkter</strong></p></div>
+          <div class="op-box"><h4>Take profit</h4><p><strong>383 ticks · 95,75 punkter</strong> (ca 1,53R)</p></div>
         </div>
-        <p class="fp-note" data-fp-mode role="status"></p>
-        <div class="fp-kpis" data-fp-kpis></div>
-        <h4>Equity curve · ackumulerat P/L per avslutad trade</h4>
-        <canvas data-fp-chart role="img" aria-label="Ackumulerat replayresultat i USD per avslutad trade"></canvas>
-        <div class="fp-separator"></div>
-        <h4>Resultat per handelsdag</h4>
-        <div class="fp-tablewrap"><table><thead><tr><th>Datum</th><th>Trades</th><th>V</th><th>F</th><th>Win rate</th><th>Resultat</th><th>Ack.</th></tr></thead><tbody data-fp-daily></tbody></table></div>
-        <details style="margin-top:16px"><summary>Resultat per trade</summary><div class="fp-tablewrap"><table><thead><tr><th>Trade</th><th>Datum</th><th>P/L</th><th>Ack.</th></tr></thead><tbody data-fp-trades></tbody></table></div></details>
-        <p class="fp-note">Källa: jj simons 2.csv · 63 unika avslutade NQ-trades; exporten omfattar de tidigare tradesen och har inte dubbelräknats. Provision i exporten: $0. Max drawdown är beräknad på avslutade trades, inte intratrade. MNQ-vyn är en teoretisk halvering av dollarresultatet och tar inte hänsyn till eventuella extra avgifter/slippage.</p>
-        <p class="fp-note">Exporten saknar setup- och Fair Price-taggar. Statistiken avser hela replaytestet, inte ett verifierat test av enbart 45-minutersbytet. Fem handelsdagar räcker inte för att bevisa en robust edge.</p>
+      </div>
+      <div class="op-card">
+        <h3>3. Opening Pullback</h3>
+        <p class="op-time">Entry tidigast 09:45, senast 10:25 NY (normalt 15:45–16:25)</p>
+        <ul class="op-list">
+          <li>Efter öppningscandlen måste minst en färdig 5-minuterscandle i motsatt riktning ha bildats: lila vid bullish bias, grön vid bearish bias.</li>
+          <li>Invänta sedan en stängning strikt över föregående candles high för long eller strikt under föregående candles low för short. Det är föregående wick, inte hela swingens eller IVB:s high/low.</li>
+          <li>Entry vid nästa 5-minuterscandles open. Max en Pullback per dag.</li>
+          <li>Om en färdig candle efter öppningscandlen stänger på fel sida om NY Open, är nya Pullback-entries inställda för dagen. En wick genom open räcker inte.</li>
+          <li>Alla Continuation-positioner måste vara stängda innan entry. För att matcha backtestet används bara dagens första giltiga Pullback-kandidat: om den överlappar en Continuation (även exit samma minut), hoppas den över utan ersättningssignal.</li>
+          <li>Avsluta efter SL/TP, max 30 minuters innehav, eller senast 10:30 NY (normalt 16:30).</li>
+        </ul>
+        <div class="op-separator"></div>
+        <div class="op-grid">
+          <div class="op-box"><h4>Stop loss</h4><p><strong>100 ticks · 25 punkter</strong></p></div>
+          <div class="op-box"><h4>Take profit</h4><p><strong>150 ticks · 37,5 punkter</strong> (1,5R)</p></div>
+        </div>
+      </div>
+      <div class="op-card">
+        <h3>4. Risk och disciplin</h3>
+        <div class="op-tablewrap"><table><thead><tr><th>Setup</th><th>Backteststorlek</th><th>SL-risk*</th><th>TP*</th></tr></thead><tbody><tr><td>Continuation</td><td>1 MNQ</td><td>$125</td><td>$191,50</td></tr><tr><td>Pullback</td><td>3 MNQ</td><td>$150</td><td>$225</td></tr></tbody></table></div>
+        <p class="op-note">* Före avgifter och slippage. Detta är backtestets kontraktsstorlek, inte en rekommendation om live- eller propstorlek. 1 NQ har tio gånger tickvärdet för 1 MNQ.</p>
+        <p class="op-warning">Tre samtidiga Continuation-positioner innebär nominellt $375 sammanlagd stopprisk med 1 MNQ per entry ($3 750 med 1 NQ per entry), före kostnader och eventuella gap. Kopiering ökar den sammanlagda exponeringen. Kontrollera varje propkontos faktiska riskgränser separat.</p>
+        <ul class="op-list">
+          <li>Ingen ny entry bara för att en candle har rätt färg. Inga extra fades mot open eller byten till 1-minutsgraf i Opening-modellen.</li>
+          <li>Ingen ny Opening-entry efter 10:25. Öppna Continuation-trades kan överlappa min ordinarie Volume Profile-session; strategiernas gemensamma risk är inte backtestad.</li>
+          <li>Jag bedömer utförandet, inte utfallet. Testa samma regler i sim och dokumentera även dagar utan signaler och regelavvikelser.</li>
+        </ul>
+      </div>
+      <div class="op-card">
+        <h3>Historiskt backtest · aug 2024–dec 2026</h3>
+        <p class="op-note">614 kompletta sessioner · 486 Continuation och 43 Pullback · NQ 1-minuts OHLCV, 5-minuterssignaler.</p>
+        <div class="op-kpis">
+          <div class="op-kpi"><span>Nettoresultat</span><strong class="op-up">+$13 576</strong></div>
+          <div class="op-kpi"><span>Profit factor</span><strong>1,42</strong></div>
+          <div class="op-kpi"><span>Winrate</span><strong>50,7 %</strong></div>
+          <div class="op-kpi"><span>Trades</span><strong>529</strong></div>
+          <div class="op-kpi"><span>Max realiserad DD</span><strong class="op-down">$1 799,50</strong></div>
+          <div class="op-kpi"><span>Dagar med trade</span><strong>286 / 614</strong><span>46,6 %</span></div>
+        </div>
+        <div class="op-tablewrap"><table><thead><tr><th>Period</th><th>Netto USD</th></tr></thead><tbody><tr><td>2024 (aug–dec)</td><td class="op-up">+$2 673,50</td></tr><tr><td>2025</td><td class="op-up">+$3 894,00</td></tr><tr><td>2026 (t.o.m. 23 dec)</td><td class="op-up">+$7 008,50</td></tr></tbody></table></div>
+        <p class="op-note">Kostnadsantagande: $2,50 per MNQ round trip inklusive courtage och slippage; stresstest med $4,50 gav +$12 346. Drawdown beräknad från avslutade trades, inte intratrade eller propfirmens trailing drawdown. Vid okänd intraminutordning prioriterades stop loss.</p>
+        <p class="op-warning">Historiken har använts i tidigare strategisökningar. Kombinationen och stopvalet är efterhandsval, inte ett nytt oberoende out-of-sample-test. Resultaten är hypotetiska och garanterar inte framtida lönsamhet. Min replayjournal hålls separat från dessa siffror.</p>
       </div>
     </section>
   </template>
@@ -329,64 +337,24 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
     (() => {
       'use strict';
       const root = document.getElementById('root');
-      const template = document.getElementById('jorick-fair-price-template');
-      // Aggregated anonymized replay export; no account details or live journal storage.
-      const days = [["2026-12-01",[-415,700,725,730,-795,-785,755,750,-510,745,-530,-520,-500,-520,765,-515,710]],["2026-12-02",[-515,-495,750,775,785,765,775,-500,-510,760,770,-510,-500]],["2026-12-03",[785,-495,-560,-490,-515,790,775,760,-495,5,760,-510,-505]],["2026-12-04",[-505,760,-505,-515,-515,770,-575,-505,-505]],["2026-12-07",[1270,-530,720,755,-515,-510,785,-530,325,615,645]]];
-      const trades = days.flatMap(([date, values]) => values.map(value => ({date,value})));
-      const money = n => new Intl.NumberFormat('sv-SE',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
-      const pct = n => (n*100).toLocaleString('sv-SE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
-      const sum = a => a.reduce((s,n)=>s+n,0);
-      const stats = values => {
-        const w=values.filter(n=>n>0),l=values.filter(n=>n<0),eq=[0];
-        let peak=0,dd=0;
-        for(const n of values){const next=eq.at(-1)+n;eq.push(next);peak=Math.max(peak,next);dd=Math.max(dd,peak-next);}
-        return {count:values.length,w:w.length,l:l.length,net:sum(values),pf:l.length?sum(w)/-sum(l):null,expectancy:sum(values)/values.length,dd,avgWin:sum(w)/w.length,avgLoss:sum(l)/l.length,eq};
-      };
-      let factor=1, resizeObserver=null, mounted=null, scheduled=false;
-      function draw(canvas, eq){
-        const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
-        const dpr=Math.min(window.devicePixelRatio||1,2);
-        canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-        const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
-        const min=Math.min(...eq,0),max=Math.max(...eq,0),pad=(max-min||1)*.08,lo=min-pad,hi=max+pad;
-        const left=width<420?65:82,right=14,top=13,bottom=height-25;
-        const x=i=>left+(width-left-right)*i/(eq.length-1),y=v=>top+(bottom-top)*(hi-v)/(hi-lo);
-        ctx.font='11px system-ui';ctx.textBaseline='middle';ctx.fillStyle='#a8bdd3';ctx.strokeStyle='#294259';
-        for(let i=0;i<5;i++){const n=hi-(hi-lo)*i/4,pos=y(n);ctx.beginPath();ctx.moveTo(left,pos);ctx.lineTo(width-right,pos);ctx.stroke();ctx.fillText('$'+Math.round(n).toLocaleString('sv-SE'),4,pos);}
-        ctx.setLineDash([4,4]);ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(left,y(0));ctx.lineTo(width-right,y(0));ctx.stroke();ctx.setLineDash([]);
-        ctx.strokeStyle='#6ee7b7';ctx.lineWidth=2.5;ctx.beginPath();eq.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
-        ctx.beginPath();ctx.arc(x(eq.length-1),y(eq.at(-1)),3,0,Math.PI*2);ctx.fillStyle='#6ee7b7';ctx.fill();
-        ctx.fillStyle='#a8bdd3';ctx.fillText('0',left,height-9);ctx.textAlign='right';ctx.fillText((eq.length-1)+' trades',width-right,height-9);
-        canvas.setAttribute('aria-label','Equity curve: '+money(eq.at(-1))+' efter '+(eq.length-1)+' trades');
+      const template = document.getElementById('jorick-opening-template');
+      let scheduled = false;
+      function mount() {
+        scheduled = false;
+        const tab = root.querySelector('[role="tab"][id$="-trigger-micro-range-scalping"], [role="tab"][aria-controls$="-content-micro-range-scalping"], [role="tab"][data-value="micro-range-scalping"]');
+        if (tab && tab.textContent.trim() !== 'Opening Continuation') tab.textContent = 'Opening Continuation';
+        const panel = root.querySelector('[role="tabpanel"][data-value="micro-range-scalping"], [role="tabpanel"][id$="-content-micro-range-scalping"]');
+        if (!panel || panel.hidden || panel.dataset.state === 'inactive' || !panel.firstElementChild) return;
+        panel.classList.add('jorick-opening-active');
+        if (panel.querySelector('.jorick-opening-plan')) return;
+        const section = template.content.firstElementChild.cloneNode(true);
+        panel.prepend(section);
+        section.querySelector('[data-op-reset]').addEventListener('click', () => {
+          section.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+        });
       }
-      function add(parent,tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;parent.append(node);return node;}
-      const color=n=>n<0?'fp-down':n>0?'fp-up':'';
-      function render(section){
-        const vals=trades.map(t=>t.value*factor),s=stats(vals);
-        section.querySelector('[data-fp-period]').textContent=days[0][0]+' – '+days.at(-1)[0]+' · '+days.length+' handelsdagar';
-        section.querySelector('[data-fp-mode]').textContent=factor===1?'Verkliga replayresultat från CSV · 1 NQ, före ej redovisade avgifter.':'Teoretisk omräkning · 5 MNQ, ej faktisk handel.';
-        section.querySelectorAll('[data-fp-factor]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.fpFactor)===factor)));
-        const grid=section.querySelector('[data-fp-kpis]');grid.replaceChildren();
-        const kpis=[['Resultat',money(s.net),color(s.net)],['Win rate',pct(s.w/s.count)],['Trades',s.count+' · '+s.w+'V/'+s.l+'F'],['Profit factor',s.pf.toFixed(2)],['Expectancy / trade',money(s.expectancy),color(s.expectancy)],['Max drawdown',money(-s.dd),'fp-down'],['Trades / dag',(s.count/days.length).toLocaleString('sv-SE',{maximumFractionDigits:1})],['Lönsamma dagar',days.filter(([,a])=>sum(a)>0).length+' av '+days.length],['Snittvinst',money(s.avgWin),'fp-up'],['Snittförlust',money(s.avgLoss),'fp-down']];
-        for(const [label,value,cls] of kpis){const d=add(grid,'div','','fp-kpi');add(d,'span',label);add(d,'strong',String(value),cls);}
-        const dayBody=section.querySelector('[data-fp-daily]');dayBody.replaceChildren();let acc=0;
-        for(const [date,original] of days){const ds=stats(original.map(n=>n*factor));acc+=ds.net;const row=add(dayBody,'tr','');for(const [v,c] of [[date],[ds.count],[ds.w],[ds.l],[pct(ds.w/ds.count)],[money(ds.net),color(ds.net)],[money(acc),color(acc)]])add(row,'td',String(v),c);}
-        const tradeBody=section.querySelector('[data-fp-trades]');tradeBody.replaceChildren();trades.forEach((t,i)=>{const row=add(tradeBody,'tr','');for(const [v,c] of [[i+1],[t.date],[money(vals[i]),color(vals[i])],[money(s.eq[i+1]),color(s.eq[i+1])]])add(row,'td',String(v),c);});
-        draw(section.querySelector('canvas'),s.eq);
-      }
-      function mount(){
-        scheduled=false;
-        const tab=root.querySelector('[role="tab"][id$="-trigger-micro-range-scalping"], [role="tab"][aria-controls$="-content-micro-range-scalping"], [role="tab"][data-value="micro-range-scalping"]');
-        if(tab && tab.textContent.trim()!=='Fair Price Reversion')tab.textContent='Fair Price Reversion';
-        const panel=root.querySelector('[role="tabpanel"][data-value="micro-range-scalping"], [role="tabpanel"][id$="-content-micro-range-scalping"]');
-        if(!panel||panel.hidden||panel.dataset.state==='inactive'||!panel.firstElementChild){if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}mounted=null;return;}
-        panel.classList.add('jorick-fair-active');
-        let section=panel.querySelector('.jorick-fair-price');
-        if(!section){section=template.content.firstElementChild.cloneNode(true);panel.prepend(section);section.querySelectorAll('[data-fp-factor]').forEach(b=>b.addEventListener('click',()=>{factor=Number(b.dataset.fpFactor);render(section);}));render(section);}
-        if(mounted!==section){if(resizeObserver)resizeObserver.disconnect();mounted=section;resizeObserver=new ResizeObserver(()=>{if(section.isConnected)draw(section.querySelector('canvas'),stats(trades.map(t=>t.value*factor)).eq);});resizeObserver.observe(section.querySelector('canvas'));}
-      }
-      function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(mount);}}
-      new MutationObserver(schedule).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-state']});
+      function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(mount); } }
+      new MutationObserver(schedule).observe(root, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-state']});
       schedule();
     })();
   </script>
