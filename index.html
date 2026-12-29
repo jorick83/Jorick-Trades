@@ -254,7 +254,7 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
         <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
         <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
-        <nav class="op-model-nav" aria-label="Mekaniska strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a><a href="#jorick-ny-close">NY Close Extreme Fade</a></nav>
+        <nav class="op-model-nav" aria-label="Mekaniska strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a><a href="#jorick-ivb60-pdva">IVB60 Fade + PDVA</a><a href="#jorick-ny-close">NY Close Extreme Fade</a></nav>
       </div>
       <div class="op-card" id="jorick-opening-core">
         <h3>Min dagliga checklista</h3>
@@ -403,6 +403,111 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-warning">Testa i sim som separat modell. Resultatet är hypotetiskt och ska inte tillskrivas den föreslagna exakta retestregeln innan den backtestats.</p>
         <p><a href="#jorick-opening-core" style="color:#7dd3fc">Tillbaka till 5 min Opening</a></p>
       </div>
+      <!-- IVB60 + prior RTH value area: locked 2-minute rejection, 29 Dec 2026 -->
+      <div class="op-card op-hero" id="jorick-ivb60-pdva">
+        <h2>IVB60 Fade + PDVA</h2>
+        <p>En selektiv NQ-fade vid första timmens extremnivå, med föregående dags RTH Value Area som extra konfluens. Separat setup från IVB30 Break &amp; Retest.</p>
+        <p class="op-time">Entryfönster: 10:30–11:30 NY (normalt 16:30–17:30 svensk tid) · 2 min · max 1 trade per dag</p>
+        <div class="op-kpis">
+          <div class="op-kpi"><span>SL / TP för sim</span><strong>160 / 160 ticks</strong></div>
+          <div class="op-kpi"><span>Profit factor, 42 trades</span><strong class="op-up">2,63</strong></div>
+          <div class="op-kpi"><span>Winrate</span><strong>71,4 %</strong></div>
+          <div class="op-kpi"><span>Expectancy per trade</span><strong class="op-up">+0,39R</strong></div>
+        </div>
+        <p class="op-warning">Lovande men litet historiskt urval: sim/replay först. 1:1 valdes efter jämförelse av fem RR på samma entries och är inte oberoende validerat.</p>
+      </div>
+      <div class="op-card">
+        <h3>1. Markera nivåerna före entry</h3>
+        <ul class="op-list">
+          <li><strong>IVB60 High/Low:</strong> högsta och lägsta pris 09:30–10:30 NY. Nivåerna låses vid 10:30.</li>
+          <li><strong>PDVAH/PDVAL:</strong> föregående handelssessions 70 % Value Area, endast RTH 09:30–16:00 NY. Overnight ingår inte. Använd samma kontrakt.</li>
+          <li><strong>IVB30 High/Low:</strong> valfri extra konfluens. IVB30 ligger alltid inom eller sammanfaller med IVB60. Inte ett obligatoriskt filter.</li>
+          <li>Long vid IVB60 Low + PDVAL, short vid IVB60 High + PDVAH. Båda nivåerna ska vara på eller bortom entry mot stoppen, men strikt innanför stoppriset.</li>
+        </ul>
+        <h3 style="margin-top:20px">2. Vänta på 2-minuters rejection</h3>
+        <div class="op-grid">
+          <div class="op-box">
+            <h4 class="op-down">Short</h4>
+            <svg viewBox="0 0 360 232" role="img" aria-label="Short: candlen testar IVB60 High och stänger innanför. PDVAH ligger på stoppsidan. Entry efter stängning, SL och TP på 40 punkters avstånd." style="width:100%;height:auto;display:block;font-family:system-ui;border-radius:8px">
+    <rect width="360" height="232" rx="8" fill="#101923"/><rect x="13" y="27" width="208" height="86" fill="#ef4444" opacity=".085"/><rect x="13" y="113" width="208" height="86" fill="#22c55e" opacity=".085"/>
+    <line x1="13" y1="27" x2="221" y2="27" stroke="#f87171" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="30.5" fill="#f87171" font-size="10.5" font-weight="650">SL 20 033</text><line x1="13" y1="72.2" x2="221" y2="72.2" stroke="#eab308" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="75.7" fill="#eab308" font-size="10.5" font-weight="650">PDVAH</text><line x1="13" y1="98" x2="221" y2="98" stroke="#7dd3fc" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="101.5" fill="#7dd3fc" font-size="10.5" font-weight="650">IVB60 High</text><line x1="13" y1="113" x2="221" y2="113" stroke="#f8fafc" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="116.5" fill="#f8fafc" font-size="10.5" font-weight="650">Short entry</text><line x1="13" y1="199" x2="221" y2="199" stroke="#4ade80" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="202.5" fill="#4ade80" font-size="10.5" font-weight="650">TP 19 953</text>
+    <line x1="27" x2="27" y1="156" y2="181.8" stroke="#f87171" stroke-width="1.5"/><rect x="21" y="164.6" width="12" height="6.400000000000006" rx="1" fill="#f87171"/><line x1="51" x2="51" y1="145.3" y2="171" stroke="#4ade80" stroke-width="1.5"/><rect x="45" y="151.7" width="12" height="17.200000000000017" rx="1" fill="#4ade80"/><line x1="75" x2="75" y1="123.8" y2="158.2" stroke="#4ade80" stroke-width="1.5"/><rect x="69" y="130.2" width="12" height="21.5" rx="1" fill="#4ade80"/><line x1="99" x2="99" y1="110.9" y2="138.8" stroke="#4ade80" stroke-width="1.5"/><rect x="93" y="117.3" width="12" height="12.899999999999991" rx="1" fill="#4ade80"/><line x1="123" x2="123" y1="100.1" y2="123.8" stroke="#4ade80" stroke-width="1.5"/><rect x="117" y="102.3" width="12" height="15" rx="1" fill="#4ade80"/><line x1="147" x2="147" y1="80.8" y2="117.3" stroke="#f87171" stroke-width="1.5"/><rect x="141" y="102.3" width="12" height="8.600000000000009" rx="1" fill="#f87171"/><rect x="136" y="76.8" width="22" height="44.5" fill="none" stroke="#fbbf24" stroke-width="1.4" rx="3"/>
+    <circle cx="170" cy="113" r="3.5" fill="#f8fafc"/>
+    <text x="13" y="215" fill="#fbbf24" font-size="10.5">Gul ram: 2-minuters rejection</text><text x="13" y="227" fill="#cbd5e1" font-size="10.5">Vit punkt: entry efter stängning</text>
+  </svg>
+            <p>En färdig 2-minuterscandle har testat eller gått över IVB60 High, inte berört IVB60 Low, och stänger strikt tillbaka innanför IVB60. Invänta inte en extra candle.</p>
+          </div>
+          <div class="op-box">
+            <h4 class="op-up">Long</h4>
+            <svg viewBox="0 0 360 232" role="img" aria-label="Long: candlen testar IVB60 Low och stänger innanför. PDVAL ligger på stoppsidan. Entry efter stängning, SL och TP på 40 punkters avstånd." style="width:100%;height:auto;display:block;font-family:system-ui;border-radius:8px">
+    <rect width="360" height="232" rx="8" fill="#101923"/><rect x="13" y="113" width="208" height="86" fill="#ef4444" opacity=".085"/><rect x="13" y="27" width="208" height="86" fill="#22c55e" opacity=".085"/>
+    <line x1="13" y1="199" x2="221" y2="199" stroke="#f87171" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="202.5" fill="#f87171" font-size="10.5" font-weight="650">SL 19 967</text><line x1="13" y1="153.9" x2="221" y2="153.9" stroke="#eab308" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="157.4" fill="#eab308" font-size="10.5" font-weight="650">PDVAL</text><line x1="13" y1="128.1" x2="221" y2="128.1" stroke="#7dd3fc" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="131.6" fill="#7dd3fc" font-size="10.5" font-weight="650">IVB60 Low</text><line x1="13" y1="113" x2="221" y2="113" stroke="#f8fafc" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="116.5" fill="#f8fafc" font-size="10.5" font-weight="650">Long entry</text><line x1="13" y1="27" x2="221" y2="27" stroke="#4ade80" stroke-width="1.25" stroke-dasharray="5 3"/><text x="228" y="30.5" fill="#4ade80" font-size="10.5" font-weight="650">TP 20 047</text>
+    <line x1="27" x2="27" y1="44.2" y2="70" stroke="#4ade80" stroke-width="1.5"/><rect x="21" y="55" width="12" height="6.399999999999999" rx="1" fill="#4ade80"/><line x1="51" x2="51" y1="55" y2="80.8" stroke="#f87171" stroke-width="1.5"/><rect x="45" y="57.1" width="12" height="17.199999999999996" rx="1" fill="#f87171"/><line x1="75" x2="75" y1="67.9" y2="102.3" stroke="#f87171" stroke-width="1.5"/><rect x="69" y="74.3" width="12" height="21.5" rx="1" fill="#f87171"/><line x1="99" x2="99" y1="87.2" y2="115.2" stroke="#f87171" stroke-width="1.5"/><rect x="93" y="95.8" width="12" height="12.900000000000006" rx="1" fill="#f87171"/><line x1="123" x2="123" y1="102.3" y2="125.9" stroke="#f87171" stroke-width="1.5"/><rect x="117" y="108.7" width="12" height="15.099999999999994" rx="1" fill="#f87171"/><line x1="147" x2="147" y1="108.7" y2="145.3" stroke="#4ade80" stroke-width="1.5"/><rect x="141" y="115.2" width="12" height="8.599999999999994" rx="1" fill="#4ade80"/><rect x="136" y="104.7" width="22" height="44.60000000000001" fill="none" stroke="#fbbf24" stroke-width="1.4" rx="3"/>
+    <circle cx="170" cy="113" r="3.5" fill="#f8fafc"/>
+    <text x="13" y="215" fill="#fbbf24" font-size="10.5">Gul ram: 2-minuters rejection</text><text x="13" y="227" fill="#cbd5e1" font-size="10.5">Vit punkt: entry efter stängning</text>
+  </svg>
+            <p>En färdig 2-minuterscandle har testat eller gått under IVB60 Low, inte berört IVB60 High, och stänger strikt tillbaka innanför IVB60. Invänta inte en extra candle.</p>
+          </div>
+        </div>
+        <p class="op-note">Schematiska exempel (inte verkliga trades). Candlefärg är inget krav. PDVA behöver inte träffas, men ska fortfarande ligga inom den ursprungliga stoppriskzonen när traden tas.</p>
+        <ul class="op-list">
+          <li><strong>Market-entry efter färdig signalcandle.</strong> Backtestet använde första registrerade tick minst 1 sekund efter stängningen. Ingen direkt limitorder och inget obligatoriskt micro-range- eller CVD-filter.</li>
+          <li>Första giltiga rejection vid ett färskt återbesök. En ny beröringsepisod får börja först efter en hel 2-minuterscandle utan beröring av den aktuella IVB60-gränsen. Första kvalificerade signal per dag.</li>
+          <li>Första möjliga signalcandle börjar 10:30; sista godkända stängning är före 11:30 NY. Om båda nivåerna inte längre ryms inom befintlig SL vid beräknad entry: avstå. Hoppa över missade entries.</li>
+        </ul>
+      </div>
+      <div class="op-card">
+        <h3>3. Bracket, risk och exit</h3>
+        <div class="op-grid">
+          <div class="op-box"><h4>Stop loss</h4><p><strong>160 ticks · 40 NQ-punkter</strong></p><p class="op-note">$80 nominell risk per 1 MNQ, före kostnader och slippage.</p></div>
+          <div class="op-box"><h4>Take profit</h4><p><strong>160 ticks · 40 NQ-punkter (1R)</strong></p><p class="op-note">$80 nominellt mål per 1 MNQ, före kostnader.</p></div>
+        </div>
+        <ul class="op-list">
+          <li>Utgå från faktiskt fillpris. Flytta eller utöka inte stoppen för att få plats med nivåerna. Ingen averaging eller höjd risk efter förlust.</li>
+          <li>Max en trade per dag för denna setup. Stäng efter högst 60 minuter från entry om SL/TP inte träffats, och alltid senast 16:00 NY.</li>
+          <li>Kontrollera propkontots riskgräns, total exponering och övriga positioner. Backtestet modellerade inte samtidiga strategier eller propregler.</li>
+        </ul>
+        <div class="op-check" aria-label="IVB60 Fade och PDVA checklista">
+          <label><input type="checkbox">IVB60 låst och föregående RTH VAH/VAL korrekt markerade.</label>
+          <label><input type="checkbox">2-minuterscandle testar EN IVB60-gräns och stänger strikt tillbaka innanför.</label>
+          <label><input type="checkbox">Både IVB60 och rätt PDVA inom 160 ticks SL i stoppriktningen. OCO 160/160.</label>
+          <label><input type="checkbox">10:30–11:30 NY, första kvalificerade signalen idag, kontrollerad risk och max 60 min hålltid.</label>
+        </div>
+        <button type="button" class="op-reset" data-ivb60-reset>Återställ IVB60 Fade-checklistan</button>
+      </div>
+      <div class="op-card">
+        <h3>Backtest · RR-jämförelse</h3>
+        <p>695 kompletta testsessioner, 20 november 2023–22 december 2026. 42 kvalificerade första 2-minutersrejections i 10:30–11:30-fönstret. Exakt samma entrypris och tid för de fem RR-varianterna.</p>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th>RR</th><th>Winrate</th><th>PF</th><th>Netto</th><th>Max DD</th></tr></thead>
+          <tbody>
+            <tr><td>1:0,75</td><td>71,4 %</td><td>2,03</td><td>+10,29R</td><td>2,48R</td></tr>
+            <tr style="background:#34d39912"><td><strong>1:1</strong></td><td><strong>71,4 %</strong></td><td class="op-up"><strong>2,63</strong></td><td class="op-up"><strong>+16,33R</strong></td><td>2,23R</td></tr>
+            <tr><td>1:1,15</td><td>64,3 %</td><td>2,05</td><td>+13,11R</td><td>2,11R</td></tr>
+            <tr><td>1:1,5</td><td>59,5 %</td><td>2,00</td><td>+13,61R</td><td>2,15R</td></tr>
+            <tr><td>1:2</td><td>52,4 %</td><td>1,53</td><td>+8,54R</td><td>3,67R</td></tr>
+          </tbody>
+        </table></div>
+        <p class="op-note">WR = andel trades med positivt netto (även tidsavslut). PF och R efter antagen handelskostnad; max DD är realiserad drawdown, inte intratrade drawdown.</p>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th>Period · 1:1</th><th>Trades</th><th>PF</th></tr></thead>
+          <tbody><tr><td>2023–2024</td><td>21</td><td>1,66</td></tr><tr><td>2025</td><td>15</td><td>6,33</td></tr><tr><td>2026</td><td>6</td><td>3,97</td></tr></tbody>
+        </table></div>
+        <p>Vid första kvalificerade trade även senare på dagen gav 1:1 PF 1,85 på 77 trades. I den striktare modellen där PDVA låg på eller utanför IVB60 i stoppriktningen (27 trades) blev 1:1,5 marginellt bäst. 1:1 är därför en simkandidat, inte bevisat universellt optimalt RR.</p>
+        <details><summary>Varför inte limitorder eller micro-range?</summary>
+          <p>Separat strikt matchad jämförelse på samma 46 nivåkontakter, med 160 ticks SL och 184 ticks TP (1:1,15):</p>
+          <div class="op-tablewrap"><table><thead><tr><th>Entry</th><th>Trades</th><th>PF</th><th>Netto</th></tr></thead><tbody>
+            <tr><td>Limit</td><td>45</td><td>1,04</td><td>+0,73R</td></tr>
+            <tr><td>2-min rejection</td><td>27</td><td>2,17</td><td>+9,11R</td></tr>
+            <tr><td>40R micro-range · 3 bars</td><td>12</td><td>1,63</td><td>+2,97R</td></tr>
+            <tr><td>40R micro-range · 5 bars</td><td>3</td><td>2,07</td><td>+1,13R</td></tr>
+          </tbody></table></div>
+          <p class="op-note">Uteblivna entries räknades som 0R. Bekräftelsen gav bäst netto i denna jämförelse, men urvalet är för litet för att avgöra att micro-range generellt är sämre.</p>
+        </details>
+        <p class="op-warning">Observera: 42 trades innebär i genomsnitt ungefär 1,3 signaler per 21 sessioner. 2026 har redan inspekterats och bara sex trades ingår. Skillnaden i expectancy mellan 1:1 och 1:1,15 är inte statistiskt säkerställd (illustrativt 95 % parat blockbootstrapintervall −0,059 till +0,248R/trade).</p>
+        <p class="op-note">NQ-tickdata användes som proxy för MNQ, $4,50 antagen total handelskostnad per round trip och en sekunds entryfördröjning. Target krävde en tick trade-through, stop fylldes på faktiskt observerat pris. Verklig exekvering, kostnader och eventuell prop-drawdown kan avvika. Backtestet har inte verifierat lönsamhet framåt.</p>
+        <p><a href="#jorick-opening-core" style="color:#7dd3fc">Tillbaka till 5 min Opening</a></p>
+      </div>
       <div class="op-card op-hero" id="jorick-ny-close">
         <h2>NY Close Extreme Fade</h2>
         <p>Mekanisk NQ-strategi för sista halvtimmen av USA:s aktiesession. När priset befinner sig nära dagens ytterkant vid exakt 15:30 NY testar modellen en återgång från extremen, inte en fortsättning av trenden.</p>
@@ -512,6 +617,9 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
           section.querySelector('[data-op-reset]').parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
         });
         section.querySelector('[data-ivb-reset]').addEventListener('click', event => {
+          event.currentTarget.parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+        });
+        section.querySelector('[data-ivb60-reset]').addEventListener('click', event => {
           event.currentTarget.parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
         });
         section.querySelector('[data-close-reset]').addEventListener('click', event => {
