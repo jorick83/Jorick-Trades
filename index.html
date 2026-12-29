@@ -254,7 +254,7 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
         <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
         <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
-        <nav class="op-model-nav" aria-label="Opening-strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a></nav>
+        <nav class="op-model-nav" aria-label="Opening-strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a></nav>
       </div>
       <div class="op-card" id="jorick-opening-core">
         <h3>Min dagliga checklista</h3>
@@ -335,6 +335,17 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <div class="op-tablewrap"><table><thead><tr><th>Period</th><th>Netto USD</th></tr></thead><tbody><tr><td>2024 (aug–dec)</td><td class="op-up">+$2 673,50</td></tr><tr><td>2025</td><td class="op-up">+$3 894,00</td></tr><tr><td>2026 (t.o.m. 23 dec)</td><td class="op-up">+$7 008,50</td></tr></tbody></table></div>
         <p class="op-note">Kostnadsantagande: $2,50 per MNQ round trip inklusive courtage och slippage; stresstest med $4,50 gav +$12 346. Drawdown beräknad från avslutade trades, inte intratrade eller propfirmens trailing drawdown. Vid okänd intraminutordning prioriterades stop loss.</p>
         <p class="op-warning">Historiken har använts i tidigare strategisökningar. Kombinationen och stopvalet är efterhandsval, inte ett nytt oberoende out-of-sample-test. Resultaten är hypotetiska och garanterar inte framtida lönsamhet. Min replayjournal hålls separat från dessa siffror.</p>
+      </div>
+      <div class="op-card" id="jorick-opening-cvd15">
+        <h3>Opening Continuation – 2 min vs 5 min + CVD15</h3>
+        <p>Visuell jämförelse av två separata testvarianter. Den ordinarie 5-minutersplanen och Pullback-reglerna ovan är oförändrade.</p>
+        <figure style="margin:16px 0 0;">
+          <a href="./opening-continuation-cvd15.svg" target="_blank" rel="noopener" aria-label="Öppna CVD15-guiden i full storlek" style="display:block;width:100%;max-width:900px;margin:0 auto;">
+            <img src="./opening-continuation-cvd15.svg" alt="Opening Continuation på 2- och 5-minutersgraf: bias, giltiga entries, CVD15, entryspärr och SL/TP." width="1800" height="1990" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border-radius:10px;border:1px solid #294259;">
+          </a>
+          <figcaption class="op-note" style="margin-top:10px;text-align:center;"><a href="./opening-continuation-cvd15.svg" target="_blank" rel="noopener" style="color:#7dd3fc;">Öppna bilden i full storlek</a> · Schematiska candle-exempel.</figcaption>
+        </figure>
+        <p class="op-note">CVD15 är förändringen i kumulativ delta under exakt de senaste 15 minuterna. PF-siffrorna kommer från separata stresstest på 770 historiska NQ-sessioner med en tickbaserad bid/ask-proxy för CVD. Ingen Pullback, verifierad propkontosimulering eller oberoende framåttest ingår.</p>
       </div>
       <div class="op-card op-hero" id="jorick-ivb30">
         <h2>30 min IVB Break &amp; Retest</h2>
