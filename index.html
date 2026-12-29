@@ -248,13 +248,13 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
     @media(max-width:640px) {.jorick-opening-plan .op-grid {grid-template-columns:1fr;} .jorick-opening-plan .op-kpis {grid-template-columns:repeat(2,minmax(0,1fr));} .jorick-opening-plan td,.jorick-opening-plan th {padding:8px 6px;} }
   </style>
   <template id="jorick-opening-template">
-    <section class="jorick-opening-plan" aria-label="Opening Continuation &amp; Pullback">
+    <section class="jorick-opening-plan" aria-label="Opening Continuation, IVB och NY Close">
       <div class="op-card op-hero">
         <h2>Opening Continuation &amp; Pullback</h2>
         <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
         <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
         <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
-        <nav class="op-model-nav" aria-label="Opening-strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a></nav>
+        <nav class="op-model-nav" aria-label="Mekaniska strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a><a href="#jorick-ny-close">NY Close Extreme Fade</a></nav>
       </div>
       <div class="op-card" id="jorick-opening-core">
         <h3>Min dagliga checklista</h3>
@@ -403,6 +403,93 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-warning">Testa i sim som separat modell. Resultatet är hypotetiskt och ska inte tillskrivas den föreslagna exakta retestregeln innan den backtestats.</p>
         <p><a href="#jorick-opening-core" style="color:#7dd3fc">Tillbaka till 5 min Opening</a></p>
       </div>
+      <div class="op-card op-hero" id="jorick-ny-close">
+        <h2>NY Close Extreme Fade</h2>
+        <p>Mekanisk NQ-strategi för sista halvtimmen av USA:s aktiesession. När priset befinner sig nära dagens ytterkant vid exakt 15:30 NY testar modellen en återgång från extremen, inte en fortsättning av trenden.</p>
+        <p class="op-time">Signal: 15:30 NY (normalt 21:30 svensk tid) · Exit senast 16:00 NY (normalt 22:00).</p>
+        <p class="op-note">5-minutersgraf för överblick. Ingen footprint-, CVD- eller candlebekräftelse krävs. Max en trade per vanlig hel session; ingen handel på dagar med förkortad aktiesession. Under olika sommartidsomställningar är tidsskillnaden +5 timmar.</p>
+      </div>
+      <div class="op-card">
+        <h3>1. Lås dagens range vid 15:30 NY</h3>
+        <ol class="op-list">
+          <li>Markera högsta (H) och lägsta (L) handlade pris från 09:30 NY fram till precis före 15:30. Overnight ingår inte.</li>
+          <li>Vid 15:30 används sista handlade priset före tidpunkten (motsvarande stängningen på färdig 15:25–15:30-candle). Beräkna prisets position i spannet: (pris − L) / (H − L). Vid saknad data eller nollbredd: ingen signal.</li>
+          <li>Övre gränsen = L + 0,80 × (H − L). Undre gränsen = L + 0,20 × (H − L). Lås nivåerna; vänta inte på att dagens nya high/low ska bildas.</li>
+        </ol>
+        <div class="op-grid" style="margin-top:16px;align-items:center">
+          <div class="op-box">
+            <h4>Exempel: dagens range 26 000–26 200</h4>
+            <div style="display:grid;grid-template-rows:1fr 3fr 1fr;min-height:240px;border:1px solid #52709b;border-radius:8px;overflow:hidden" role="img" aria-label="Exempel: short från 26 160 till 26 200, ingen trade mellan 26 040 och 26 160, long från 26 000 till 26 040">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#572830;color:#fecaca"><strong>SHORT · Övre 20 %</strong><span>26 160–26 200</span></div>
+              <div style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:#1a3047;border-block:1px dashed #7b98b3;color:#dbeafe"><div><strong>Ingen trade</strong><br>Mitten 60 %</div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#164635;color:#a7f3d0"><strong>LONG · Nedre 20 %</strong><span>26 000–26 040</span></div>
+            </div>
+            <p class="op-note">Illustrationen visar den låsta rangen, inte ett faktiskt handelsresultat.</p>
+          </div>
+          <div>
+            <div class="op-box"><h4 class="op-down">Short</h4><p>Om signalpriset är på eller ovanför 26 160 i exemplet: sälj med market-order vid 15:30.</p></div>
+            <div class="op-box" style="margin-top:10px"><h4 class="op-up">Long</h4><p>Om signalpriset är på eller under 26 040: köp med market-order vid 15:30.</p></div>
+            <div class="op-box" style="margin-top:10px"><h4>Avstå</h4><p>Om priset ligger mellan gränserna: ingen trade den dagen, även om priset senare når en ytterkant.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="op-card">
+        <h3>2. Entry, stop loss och exit</h3>
+        <div class="op-grid">
+          <div class="op-box"><h4>Stop loss</h4><p><strong>60 ticks · 15 NQ-punkter</strong></p><p class="op-note">Från verkligt entrypris. 1 MNQ = $30 nominell stopprisk före kostnader och eventuell slippage.</p></div>
+          <div class="op-box"><h4>Take profit</h4><p><strong>Ingen fast TP</strong></p><p>Stäng vid 16:00 NY om stoppen inte har träffats; testet använder sista registrerade priset strikt före 16:00.</p></div>
+        </div>
+        <ul class="op-list">
+          <li>Market-entry direkt vid signalen. Ingen upprepning, ingen averaging, ingen flytt av stop. Jaga inte en missad signal.</li>
+          <li>Exempel: short 26 180 → SL 26 195. Long 26 020 → SL 26 005. Stoppen utgår från faktiskt fillpris, inte från zonkanten.</li>
+          <li>Kontrollera propfirmens obligatoriska stängningstid före order. Om kontot inte tillåter hela testets handelsfönster behöver den alternativa exiten testas separat.</li>
+        </ul>
+        <p class="op-warning">Det är en tidskänslig fade med låg winrate och större genomsnittsvinster än förluster. Avvik inte från modellen genom att lägga till en fast TP, byta entrytid eller öka risken efter förluster. Backteststorleken är ett beräkningsexempel, inte en riskrekommendation.</p>
+        <div class="op-check" aria-label="NY Close Extreme Fade checklista">
+          <label><input type="checkbox">Normal hel session och tillåten exit hos propfirman.</label>
+          <label><input type="checkbox">Låst RTH-spann 09:30–15:30 och signalpris i rätt yttersta 20 %.</label>
+          <label><input type="checkbox">Exakt 15:30 NY, market-order, 60 ticks SL och ingen fast TP.</label>
+          <label><input type="checkbox">Max en trade; positionen stängs senast 16:00 NY.</label>
+        </div>
+        <button type="button" class="op-reset" data-close-reset>Återställ NY Close-checklistan</button>
+      </div>
+      <div class="op-card">
+        <h3>Tickbacktest · konservativt exekveringsscenario</h3>
+        <p>NQ-tickdata november 2023–december 2026. 738 sessioner, 346 signaler. Resultat uttryckt i USD per 1 MNQ med 1 sekunds entryfördröjning och $4,50 antagen total handelskostnad per trade.</p>
+        <div class="op-kpis">
+          <div class="op-kpi"><span>Profit factor</span><strong>1,54</strong></div>
+          <div class="op-kpi"><span>Winrate</span><strong>33,5 %</strong></div>
+          <div class="op-kpi"><span>Netto i testet</span><strong class="op-up">+$4 109</strong></div>
+          <div class="op-kpi"><span>Max drawdown (stängda trades)</span><strong class="op-down">$731</strong></div>
+          <div class="op-kpi"><span>Trades per session</span><strong>46,9 %</strong></div>
+          <div class="op-kpi"><span>Expectancy per trade</span><strong class="op-up">+$11,88</strong></div>
+          <div class="op-kpi"><span>Snitt per 21 sessioner</span><strong>+$117</strong></div>
+          <div class="op-kpi"><span>Längsta förlustsvit</span><strong>14</strong></div>
+        </div>
+        <p>Genomsnittlig vinsttrade: $101,08. Genomsnittlig förlusttrade: −$33,26. Cirka 10 trades per 21 handelssessioner.</p>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th>Period</th><th>Netto per 1 MNQ</th><th>Profit factor</th></tr></thead>
+          <tbody><tr><td>2023–2024</td><td>+$615</td><td>1,26</td></tr><tr><td>2025</td><td>+$2 506</td><td>1,98</td></tr><tr><td>2026</td><td>+$988</td><td>1,36</td></tr></tbody>
+        </table></div>
+        <p class="op-note">2026: 107 trades; osäkerhetsintervallet inkluderar noll och året har redan inspekterats vid modellutveckling. Det är därför inte ett orört oberoende out-of-sample-test.</p>
+      </div>
+      <div class="op-card">
+        <h3>Varför fast stop och market-entry?</h3>
+        <p>Känslighetstest på samma signaler med $4,50 i kostnadsantagande: profit factor för alternativa order och stops vid olika entryfördröjningar.</p>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th>Modell</th><th>1 s</th><th>15 s</th><th>30 s</th><th>60 s</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Market · 15 punkter SL</strong></td><td>1,54</td><td>1,43</td><td>1,40</td><td>1,25</td></tr>
+            <tr><td>Market · 2 min ATR14 × 1</td><td>1,43</td><td>1,39</td><td>1,43</td><td>1,16</td></tr>
+            <tr><td>Limit vid signalpris · 15p SL</td><td>1,39</td><td>1,07</td><td>0,98</td><td>0,81</td></tr>
+            <tr><td>Limit 5 punkter bättre · 15p SL</td><td>1,08</td><td>0,72</td><td>0,65</td><td>0,48</td></tr>
+          </tbody>
+        </table></div>
+        <p>Fast 15-punktsstop med market-entry var robustast enligt testets förutbestämda urvalsfilter. ATR14 bygger på färdigställda 2-minutersbars (enkelt medel av true range). Granskade limitmodeller förföll efter två minuter; fill krävde att priset handlades en tick genom ordern. Ingen verklig orderkö modellerades.</p>
+        <p class="op-warning">Entrytid spelar stor roll: en separat fade vid 15:35 gav PF cirka 0,92; 60 sekunders fördröjning för originalsignalen gav PF cirka 0,99 under 2026. En senare trade är inte samma setup.</p>
+        <p class="op-note">NQ-tickpriser används som proxy för MNQ; faktisk MNQ-exekvering, orderkö, avgifter och propfirmens trailing drawdown kan avvika. Historiska resultat är inte en garanti. Testa den låsta regeln i sim och samla ny, oberoende data innan risken höjs.</p>
+        <p><a href="#jorick-opening-core" style="color:#7dd3fc">Tillbaka till 5 min Opening</a></p>
+      </div>
     </section>
   </template>
   <script>
@@ -425,6 +512,9 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
           section.querySelector('[data-op-reset]').parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
         });
         section.querySelector('[data-ivb-reset]').addEventListener('click', event => {
+          event.currentTarget.parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+        });
+        section.querySelector('[data-close-reset]').addEventListener('click', event => {
           event.currentTarget.parentElement.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
         });
         section.querySelectorAll('a[href^="#jorick-"]').forEach(link => link.addEventListener('click', event => {
