@@ -254,7 +254,7 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-motto">Jag följer reglerna. Jag jagar inte priset.</p>
         <p>Mekanisk NQ-modell på 5-minutersgrafen vid NY Open. Ett komplement till min ordinarie Volume Profile-strategi, inte en ersättning för den.</p>
         <p class="op-note">Alla tider nedan är New York-tid (ET). Svensk tid är normalt +6 timmar; under veckorna med olika sommartidsomställning är skillnaden +5 timmar.</p>
-        <nav class="op-model-nav" aria-label="Mekaniska strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a><a href="#jorick-ivb60-pdva">IVB60 Fade + PDVA</a><a href="#jorick-ny-close">NY Close Extreme Fade</a></nav>
+        <nav class="op-model-nav" aria-label="Mekaniska strategier"><a href="#jorick-opening-core">5 min Opening</a><a href="#jorick-opening-cvd15">2/5 min + CVD15</a><a href="#jorick-prop-portfolj">Prop-portfölj · risk</a><a href="#jorick-ivb30">30 min IVB Break &amp; Retest</a><a href="#jorick-ivb60-pdva">IVB60 Fade + PDVA</a><a href="#jorick-ny-close">NY Close Extreme Fade</a></nav>
       </div>
       <div class="op-card" id="jorick-opening-core">
         <h3>Min dagliga checklista</h3>
@@ -317,7 +317,7 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
         <p class="op-warning">Tre samtidiga Continuation-positioner innebär nominellt $375 sammanlagd stopprisk med 1 MNQ per entry ($3 750 med 1 NQ per entry), före kostnader och eventuella gap. Kopiering ökar den sammanlagda exponeringen. Kontrollera varje propkontos faktiska riskgränser separat.</p>
         <ul class="op-list">
           <li>Ingen ny entry bara för att en candle har rätt färg. Inga extra fades mot open eller byten till 1-minutsgraf i Opening-modellen.</li>
-          <li>Ingen ny Opening-entry efter 10:25. Öppna Continuation-trades kan överlappa min ordinarie Volume Profile-session; strategiernas gemensamma risk är inte backtestad.</li>
+          <li>Ingen ny Opening-entry efter 10:25. Öppna Continuation-trades kan överlappa min ordinarie Volume Profile-session; samtidig exponering på samma konto är inte backtestad. Se den separata <a href="#jorick-prop-portfolj" style="color:#7dd3fc">portföljsimuleringen</a> för kontorotation.</li>
           <li>Jag bedömer utförandet, inte utfallet. Testa samma regler i sim och dokumentera även dagar utan signaler och regelavvikelser.</li>
         </ul>
       </div>
@@ -346,6 +346,40 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(fix)}}new Mu
           <figcaption class="op-note" style="margin-top:10px;text-align:center;"><a href="./opening-continuation-cvd15.svg" target="_blank" rel="noopener" style="color:#7dd3fc;">Öppna bilden i full storlek</a> · Schematiska candle-exempel.</figcaption>
         </figure>
         <p class="op-note">CVD15 är förändringen i kumulativ delta under exakt de senaste 15 minuterna. PF-siffrorna kommer från separata stresstest på 770 historiska NQ-sessioner med en tickbaserad bid/ask-proxy för CVD. Ingen Pullback, verifierad propkontosimulering eller oberoende framåttest ingår.</p>
+      </div>
+      <!-- Fasstyrd riskmodell: separat portföljsimulering, 30 december 2026. -->
+      <div class="op-card" id="jorick-prop-portfolj">
+        <h3>Prop-portfölj · risk per kontofas</h3>
+        <p>Opening Continuation vid NY Open och den selektiva Volume Profile-strategin vid IB60, PDVA och andra viktiga ytterkanter. Separata konton och separata signaler – inte copy trading. Modellen är en SIM-plan för att utvärdera kontorotation, inte en instruktion att höja risken i livehandel.</p>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th scope="col">Kontofas</th><th scope="col">Strategi i modellen</th><th scope="col">Max stopprisk / trade</th></tr></thead>
+          <tbody>
+            <tr><td>Fresh eval</td><td>Opening i första hand</td><td class="op-time">$750</td></tr>
+            <tr><td>Eval från +$1 000</td><td>Opening eller Volume Profile</td><td class="op-time">$500</td></tr>
+            <tr><td>Fresh funded</td><td>Volume Profile · bygg buffert</td><td class="op-time">$500</td></tr>
+            <tr><td>Payout mode</td><td>Volume Profile · låst drawdown</td><td class="op-up">$250</td></tr>
+            <tr><td>Post-payout</td><td>Volume Profile · skydda kontot</td><td class="op-up">$200</td></tr>
+          </tbody>
+        </table></div>
+        <p class="op-note">Beloppen är tak för nominell stopprisk i simuleringen, inte fasta riskbelopp. I fresh eval blev faktisk genomsnittlig stopprisk cirka $390. Storleken avrundades ned till hela mikrokontrakt och begränsades av återstående utrymme till drawdown-gränsen inklusive kostnader: högst 65 % minus $50 före payoutläget och 35 % minus $50 därefter.</p>
+        <ul class="op-list">
+          <li>Max en trade per konto och session i portföljtestet; rotera endast vid giltig signal. Ingen kopiering av samma signal till flera konton.</li>
+          <li>Bygg buffert innan payoutläget. Simuleringen krävde låst trailing drawdown och minst $1 000 kvar ovanför den låsta förlustgränsen efter uttag.</li>
+          <li>Kontrollera alltid det faktiska kontots regler, återstående drawdown, consistency och eventuella lägre riskgränser innan storleken bestäms.</li>
+        </ul>
+        <div class="op-separator"></div>
+        <h4>Riskjämförelse · 3 startkonton, 70 handelssessioner</h4>
+        <div class="op-tablewrap"><table>
+          <thead><tr><th scope="col">Fresh eval</th><th scope="col">Eval senare / fresh funded</th><th scope="col">Genomsnittligt kassanetto</th><th scope="col">Andel positiva förlopp</th></tr></thead>
+          <tbody>
+            <tr><td>$250</td><td>$250 / $250</td><td class="op-down">−$407</td><td>5 %</td></tr>
+            <tr><td>$500</td><td>$375 / $375</td><td class="op-up">+$160</td><td>48 %</td></tr>
+            <tr><td><strong>$750</strong></td><td>$500 / $500</td><td class="op-up"><strong>+$853</strong></td><td>78 %</td></tr>
+            <tr><td>$1 000</td><td>$500 / $500</td><td class="op-up">+$693</td><td>71 %</td></tr>
+          </tbody>
+        </table></div>
+        <p class="op-note">3 000 block-bootstrapförlopp per riskmodell, baserade på 98 gemensamma sessioner augusti–december 2026 med Opening Continuation 2 min + CVD15 och 53 utvalda journaltrades (första giltiga per dag). Payout/post-payout $250/$200 i alla fyra modeller. Antagen evalavgift $150, LucidFlex-liknande 50k-regler, högst 12 köpta evals; kassanetto är simulerade utbetalda payouts minus evalavgifter, före skatt och övriga avgifter. 5-minuters Opening utan CVD-filter gav ett liknande genomsnitt i samma fasmodell (+$881).</p>
+        <p class="op-warning">Ingen oberoende out-of-sample-verifiering. När journalens vinnare minskades med 20 % sjönk modellens genomsnittliga kassanetto från +$853 till +$195. Andelen positiva historiskt omsamplade förlopp är inte en framtida sannolikhet. Utvärdera i SIM innan någon riskökning; befintlig ordinarie gameplan fortsätter gälla.</p>
       </div>
       <div class="op-card op-hero" id="jorick-ivb30">
         <h2>30 min IVB Break &amp; Retest</h2>
